@@ -1,7 +1,9 @@
 package app.rohy
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CopySendRulesTest {
@@ -64,5 +66,48 @@ class CopySendRulesTest {
         assertNull(CopySendRules.journalLine(CopyDecision.AlreadySynced, 3))
         assertNull(CopySendRules.journalLine(CopyDecision.Offline, 3))
         assertNull(CopySendRules.journalLine(CopyDecision.Disabled, 3))
+    }
+
+    @Test
+    fun `a sensitive verification code is sent as a code`() {
+        assertEquals(CopyDecision.SendCode, decide(text = "482913", sensitive = true))
+    }
+
+    @Test
+    fun `a sensitive password stays blocked`() {
+        assertEquals(CopyDecision.Sensitive, decide(text = "hunter2", sensitive = true))
+    }
+
+    @Test
+    fun `a non sensitive code is a plain send`() {
+        assertEquals(CopyDecision.Send, decide(text = "482913"))
+    }
+
+    @Test
+    fun `a sensitive code still respects the switch and the echo`() {
+        assertEquals(CopyDecision.Disabled, decide(text = "482913", sensitive = true, enabled = false))
+        assertEquals(
+            CopyDecision.AlreadySynced,
+            decide(text = "482913", sensitive = true, lastSyncedHash = "482913".hashCode()),
+        )
+    }
+
+    @Test
+    fun `looksLike accepts codes`() {
+        for (t in listOf("482913", "4829", "48291375", "482 913", "482-913")) {
+            assertTrue(t, VerificationCode.looksLike(t))
+        }
+    }
+
+    @Test
+    fun `looksLike rejects non codes`() {
+        for (t in listOf("482", "482913751", "4F7K92QX", "mot2passe", "1234 5678 9012", "")) {
+            assertFalse(t, VerificationCode.looksLike(t))
+        }
+    }
+
+    @Test
+    fun `code journal line never contains the code`() {
+        assertEquals("Code de vérification envoyé", CopySendRules.journalLine(CopyDecision.SendCode, 6))
     }
 }

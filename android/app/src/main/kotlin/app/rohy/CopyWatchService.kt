@@ -162,8 +162,8 @@ class CopyWatchService : AccessibilityService() {
                 connected = SyncService.status.value.isConnected,
                 lastSyncedHash = ClipEcho.lastSyncedHash,
             )
-            if (decision == CopyDecision.Send) {
-                runCatching { SyncService.send(context, read.text) }
+            if (decision == CopyDecision.Send || decision == CopyDecision.SendCode) {
+                runCatching { SyncService.send(context, read.text, sensitive = decision == CopyDecision.SendCode) }
                     .onFailure { Log.d(TAG, "send failed: ${it.javaClass.simpleName}") }
             }
             Log.d(TAG, "decision: $decision")

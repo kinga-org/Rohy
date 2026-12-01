@@ -91,10 +91,11 @@ class SyncService : Service() {
         val action = intent?.action ?: ACTION_START
         val text = intent?.getStringExtra(EXTRA_TEXT)
         val uri = intent?.getStringExtra(EXTRA_URI)
+        val sensitive = intent?.getBooleanExtra(EXTRA_SENSITIVE, false) == true
         val reason = intent?.getStringExtra(EXTRA_REASON) ?: if (intent == null) "redémarrage par Android" else null
         executor.execute {
             reason?.let { log("Service démarré ($it)") }
-            handle(action, text, uri)
+            handle(action, text, uri, sensitive)
         }
         return START_STICKY
     }
@@ -112,7 +113,7 @@ class SyncService : Service() {
         super.onDestroy()
     }
 
-    private fun handle(action: String, text: String?, uri: String?) {
+    private fun handle(action: String, text: String?, uri: String?, sensitive: Boolean = false) {
         when (action) {
             ACTION_PAIR -> {
                 val payload = uri?.let(PairingPayload::parse) ?: return
@@ -124,7 +125,7 @@ class SyncService : Service() {
                 if (text.isNullOrEmpty()) return
                 // Every send (tile, handle, share, menu, on copy) is now on both sides: no automatic resend.
                 ClipEcho.lastSyncedHash = text.hashCode()
-                val clip = Clip(text = text)
+                val clip = Clip(text = text, sensitive = sensitive)
                 // The session queues the clip until it is authenticated.
                 mutableActivity.value = Activity(System.currentTimeMillis(), sent = true)
                 client?.send(clip) ?: run {
@@ -309,6 +310,7 @@ class SyncService : Service() {
         private const val ACTION_HANDLE = "app.rohy.HANDLE"
         private const val ACTION_NOTE = "app.rohy.NOTE"
         private const val EXTRA_TEXT = "text"
+        private const val EXTRA_SENSITIVE = "sensitive"
         private const val EXTRA_URI = "uri"
         private const val EXTRA_REASON = "reason"
 
@@ -324,7 +326,11 @@ class SyncService : Service() {
             launch(context, ACTION_START) { putExtra(EXTRA_REASON, reason) }
         fun stop(context: Context) = launch(context, ACTION_STOP)
         fun forget(context: Context) = launch(context, ACTION_FORGET)
-        fun send(context: Context, text: String) = launch(context, ACTION_SEND) { putExtra(EXTRA_TEXT, text) }
+        fun send(context: Context, text: String, sensitive: Boolean = false) =
+            launch(context, ACTION_SEND) {
+                putExtra(EXTRA_TEXT, text)
+                if (sensitive) putExtra(EXTRA_SENSITIVE, true)
+            }
         fun pair(context: Context, uri: String) = launch(context, ACTION_PAIR) { putExtra(EXTRA_URI, uri) }
 
         /** Adds a line to the connection journal (used by send-on-copy). */
