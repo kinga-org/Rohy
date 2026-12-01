@@ -16,6 +16,11 @@ jeu, sans effet visible.
 Pistes écartées (voir le POC) : READ_LOGS par ADB et Shizuku (PC ou app en plus, fragiles), clavier
 Rohy (remplace le clavier Samsung). Le menu de sélection « Envoyer à l'ordinateur » existe déjà.
 
+## Maquette
+Canvas « Rohy Android — refonte » (https://claude.ai/artifact/EytQs4bmUWfonPhdtqfp16), rangée
+« Envoyer dès la copie (phase 13) » : ligne de l'accueil (éteint, actif, coupé par Android), écran
+d'activation, aide « Paramètre restreint », et la note des règles.
+
 ## Décisions du propriétaire
 - Piste A, service d'accessibilité (2026-12-01).
 - Mots de passe et codes : **envoi automatique → jamais un contenu marqué sensible** ; geste volontaire
