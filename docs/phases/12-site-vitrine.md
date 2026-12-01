@@ -38,8 +38,8 @@ Sélecteur de langue EN | FR : dans l'en-tête sur ordinateur, en bas du menu su
   envoi dès la copie avec l'aide « Paramètre restreint », FAQ) et page Confidentialité (ce que Rohy lit
   et ne lit jamais, chiffrement, accessibilité, limites). Envoi dès la copie marqué « Prochaine
   version », codes de vérification « Bientôt ». Conception :
-  `docs/superpowers/specs/2026-12-01-site-guide-confidentialite-design.md`. Fusionné dans `main` (PR #32) ;
-  reste à déployer (`npm run deploy`).
+  `docs/superpowers/specs/2026-12-01-site-guide-confidentialite-design.md`. Fusionné dans `main` (PR #32) et
+  déployé le 2026-12-01.
 
 ## Référencement
 - `sitemap.xml` (10 pages, liens anglais/français), `robots.txt` qui l'annonce et bloque `/api/` et
