@@ -58,6 +58,7 @@ class CopyWatchService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     private fun read() {
+        if (!Storage(this).copySendEnabled) return
         val direct = readClipboard(this)
         if (direct != null) return deliverClip(this, direct)
         readWithOverlay()
@@ -107,6 +108,7 @@ class CopyWatchService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        main.removeCallbacksAndMessages(null)
         removeOverlay()
         super.onDestroy()
     }
