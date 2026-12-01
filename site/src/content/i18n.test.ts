@@ -48,6 +48,15 @@ describe("home features", () => {
   });
 });
 
+describe("guide", () => {
+  it("has the same sections and questions in both languages", () => {
+    expect(DICTS.en.guide.faq).toHaveLength(7);
+    expect(DICTS.fr.guide.faq).toHaveLength(7);
+    expect(DICTS.fr.guide.sections.map((x) => x.id)).toEqual(DICTS.en.guide.sections.map((x) => x.id));
+    expect(DICTS.en.guide.sections.map((x) => x.id)).toEqual(["android", "computer", "pair", "send", "copy"]);
+  });
+});
+
 describe("formatDate", () => {
   it("writes the date in the page language", () => {
     expect(formatDate("2026-11-19", "en")).toBe("November 19, 2026");

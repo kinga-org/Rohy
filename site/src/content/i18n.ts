@@ -170,6 +170,69 @@ const en = {
     anonymous: "Anonymous",
     ratingLabel: (n: number) => `Rating: ${n} out of 5`,
   },
+  guide: {
+    title: "Guide",
+    lead: "Install Rohy, pair the phone and the computer, choose how to send. Allow five minutes.",
+    tocLabel: "Contents",
+    sections: [
+      { id: "android", title: "1. Install on Android" },
+      { id: "computer", title: "2. Install on the computer" },
+      { id: "pair", title: "3. Pair the phone" },
+      { id: "send", title: "4. Send from the phone to the computer" },
+      { id: "copy", title: "5. Send on copy" },
+    ],
+    android: {
+      steps: [
+        "On the phone, open this site and tap “Download the APK”. Android 10 or newer.",
+        "Open the downloaded file. Android asks you to allow installs from your browser: accept, then “Install”.",
+        "Open Rohy and allow notifications: they keep the connection open.",
+      ],
+      note: "Had version 0.1.x? Uninstall it first, then pair again. This is the last time.",
+    },
+    computer: [
+      { title: "Mac", text: "Open the .zip, drag Rohy into Applications. The first time: right-click Rohy → Open → Open. Rohy lives in the menu bar." },
+      { title: "Windows", text: "Extract the .zip, run Rohy.exe. If SmartScreen shows up: “More info” → “Run anyway”. Rohy lives next to the clock." },
+      { title: "Linux", text: "Extract the archive, run Rohy/rohy. On GNOME, the icon needs the “AppIndicator” extension (already there on Ubuntu)." },
+    ],
+    pair: {
+      steps: [
+        "Phone and computer on the same Wi-Fi.",
+        "On the computer, Rohy menu → “Pair a phone”. A QR code appears.",
+        "In the Android app, tap “Scan the QR code” and point it at the computer screen.",
+      ],
+      note: "The QR code holds the computer’s key: nobody else can slip in between the two.",
+    },
+    send: {
+      intro: "Android lets no app read the clipboard in the background. Pick the gesture that suits you:",
+      items: [
+        { label: "“Send to computer” tile:", text: "in the app, “Quick Settings tile” → “Add”. After copying, swipe down from the top and tap it." },
+        { label: "Send handle:", text: "in the app, turn on “Send handle”. After copying, swipe it towards the middle. Long-press to move it." },
+        { label: "Selection:", text: "select a text, then “Send to computer” in the menu (⋮ if hidden)." },
+        { label: "Share:", text: "from any app, Share → Rohy." },
+      ],
+    },
+    copy: {
+      badge: "Next version",
+      intro: "No gesture at all: tap “Copy” and the text is sent. Rohy uses an accessibility service to know a copy just happened.",
+      privacyLink: "Why, and what it does not read",
+      steps: [
+        "In the app, tap “Send on copy”, then “Open accessibility settings”.",
+        "In Accessibility, open “Installed apps” (Samsung) or the list of services, then Rohy, and turn it on.",
+      ],
+      restrictedTitle: "Greyed out, “Restricted setting”? (Android 13 and newer)",
+      restrictedText: "Android blocks accessibility for apps installed outside the Play Store. Go to Settings → Apps → Rohy, tap ⋮ at the top right, then “Allow restricted settings”. Then come back and turn Rohy on.",
+    },
+    faqTitle: "Questions and troubleshooting",
+    faq: [
+      { q: "Nothing arrives on the computer", a: "Check that both are on the same Wi-Fi, and not on a “guest” network: those often stop devices from seeing each other. The Android app should show “Connected”. If not, open the Rohy menu on the computer to see its state." },
+      { q: "The connection drops when the screen is off", a: "Samsung and Huawei put apps to sleep. On the app’s home screen, “Keep the connection” has a button that opens the right setting (battery “Unrestricted” on Samsung, “Manage manually” on Huawei)." },
+      { q: "Why can’t Android send everything by itself?", a: "Since Android 10, no app can read the clipboard in the background. Hence the tile, the handle, the selection menu and Share. Send on copy (next version) gets around this with accessibility, without root." },
+      { q: "Linux: what I copy doesn’t reach the phone", a: "On GNOME with Wayland, an app can’t know you copied something. Send from the Rohy icon menu. On KDE, Xfce and Cinnamon, it works by itself." },
+      { q: "Are passwords sent too?", a: "Not automatically: a text marked secret (password manager) is never sent on its own. With a deliberate gesture (tile, handle, Share), it is sent, since you asked for it. On the Mac, anything marked secret is never sent." },
+      { q: "Several computers with one phone?", a: "Not yet: a phone is paired with one computer at a time. It’s planned." },
+      { q: "Images and files?", a: "Not yet: Rohy sends text. It’s planned for later." },
+    ],
+  },
   footer: {
     by: "Rohy, by Kinga",
     copyright: "© 2026 Kinga",
@@ -334,6 +397,69 @@ const fr: Dict = {
     loadError: "Les avis ne peuvent pas être chargés pour le moment.",
     anonymous: "Anonyme",
     ratingLabel: (n: number) => `Note : ${n} sur 5`,
+  },
+  guide: {
+    title: "Guide",
+    lead: "Installer Rohy, associer le téléphone et l’ordinateur, choisir comment envoyer. Compte cinq minutes.",
+    tocLabel: "Sommaire",
+    sections: [
+      { id: "android", title: "1. Installer sur Android" },
+      { id: "computer", title: "2. Installer sur l’ordinateur" },
+      { id: "pair", title: "3. Associer le téléphone" },
+      { id: "send", title: "4. Envoyer du téléphone vers l’ordinateur" },
+      { id: "copy", title: "5. Envoyer dès la copie" },
+    ],
+    android: {
+      steps: [
+        "Sur le téléphone, ouvre ce site et touche « Télécharger l’APK ». Android 10 ou plus récent.",
+        "Ouvre le fichier téléchargé. Android demande d’autoriser l’installation depuis ton navigateur : accepte, puis « Installer ».",
+        "Ouvre Rohy et autorise les notifications : elles gardent la connexion ouverte.",
+      ],
+      note: "Tu avais une version 0.1.x ? Désinstalle-la d’abord, puis associe à nouveau. C’est la dernière fois.",
+    },
+    computer: [
+      { title: "Mac", text: "Ouvre le .zip, glisse Rohy dans Applications. La première fois : clic droit sur Rohy → Ouvrir → Ouvrir. Rohy vit dans la barre des menus." },
+      { title: "Windows", text: "Extrais le .zip, lance Rohy.exe. Si SmartScreen s’affiche : « Informations complémentaires » → « Exécuter quand même ». Rohy vit près de l’horloge." },
+      { title: "Linux", text: "Extrais l’archive, lance Rohy/rohy. Sous GNOME, l’icône demande l’extension « AppIndicator » (déjà là sur Ubuntu)." },
+    ],
+    pair: {
+      steps: [
+        "Téléphone et ordinateur sur le même Wi-Fi.",
+        "Sur l’ordinateur, menu de Rohy → « Associer un téléphone ». Un QR code s’affiche.",
+        "Dans l’app Android, touche « Scanner le QR code » et vise l’écran de l’ordinateur.",
+      ],
+      note: "Le QR code contient la clé de l’ordinateur : personne d’autre ne peut se glisser entre les deux.",
+    },
+    send: {
+      intro: "Android ne laisse aucune app lire le presse-papiers en arrière-plan. Choisis le geste qui te va :",
+      items: [
+        { label: "Tuile « Envoyer à l’ordinateur » :", text: "dans l’app, « Tuile des réglages rapides » → « Ajouter ». Après avoir copié, glisse depuis le haut et touche-la." },
+        { label: "Poignée d’envoi :", text: "dans l’app, active « Poignée d’envoi ». Après avoir copié, fais-la glisser vers le centre. Appui long pour la déplacer." },
+        { label: "Sélection :", text: "sélectionne un texte, puis « Envoyer à l’ordinateur » dans le menu (⋮ si caché)." },
+        { label: "Partager :", text: "depuis n’importe quelle app, Partager → Rohy." },
+      ],
+    },
+    copy: {
+      badge: "Prochaine version",
+      intro: "Plus aucun geste : tu touches « Copier », le texte part. Rohy passe par un service d’accessibilité pour savoir qu’une copie vient d’avoir lieu.",
+      privacyLink: "Pourquoi, et ce qu’il ne lit pas",
+      steps: [
+        "Dans l’app, touche « Envoyer dès la copie », puis « Ouvrir les réglages d’accessibilité ».",
+        "Dans Accessibilité, ouvre « Applications installées » (Samsung) ou la liste des services, puis Rohy, et active-le.",
+      ],
+      restrictedTitle: "Grisé, « Paramètre restreint » ? (Android 13 et plus)",
+      restrictedText: "Android bloque l’accessibilité des apps installées hors Play Store. Va dans Réglages → Applications → Rohy, touche ⋮ en haut à droite, puis « Autoriser les paramètres restreints ». Reviens ensuite activer Rohy.",
+    },
+    faqTitle: "Questions et dépannage",
+    faq: [
+      { q: "Rien n’arrive sur l’ordinateur", a: "Vérifie que les deux sont sur le même Wi-Fi, et pas sur un réseau « invité » : ces réseaux empêchent souvent les appareils de se voir. L’app Android doit afficher « Connecté ». Sinon, ouvre le menu de Rohy sur l’ordinateur pour voir son état." },
+      { q: "La connexion se coupe quand l’écran est éteint", a: "Samsung et Huawei mettent les apps en veille. Sur l’accueil de l’app, « Garder la connexion » propose un bouton qui ouvre le bon réglage (batterie « Non restreinte » sur Samsung, « Gérer manuellement » sur Huawei)." },
+      { q: "Pourquoi Android ne peut-il pas tout envoyer seul ?", a: "Depuis Android 10, aucune app ne peut lire le presse-papiers en arrière-plan. D’où la tuile, la poignée, le menu de sélection et le partage. L’envoi dès la copie (prochaine version) contourne cette limite avec l’accessibilité, sans root." },
+      { q: "Linux : ce que je copie n’arrive pas sur le téléphone", a: "Sous GNOME en Wayland, une app ne peut pas savoir qu’on a copié. Envoie depuis le menu de l’icône de Rohy. Sous KDE, Xfce et Cinnamon, ça marche tout seul." },
+      { q: "Les mots de passe partent-ils aussi ?", a: "Pas en automatique : un texte marqué secret (gestionnaire de mots de passe) ne part jamais seul. Par un geste volontaire (tuile, poignée, partage), il part, puisque tu l’as demandé. Sur le Mac, ce qui est marqué secret n’est jamais envoyé." },
+      { q: "Plusieurs ordinateurs avec un même téléphone ?", a: "Pas encore : un téléphone est associé à un ordinateur à la fois. C’est prévu." },
+      { q: "Images et fichiers ?", a: "Pas encore : Rohy envoie du texte. C’est prévu après." },
+    ],
   },
   footer: {
     by: "Rohy, par Kinga",
