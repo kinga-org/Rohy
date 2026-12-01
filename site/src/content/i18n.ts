@@ -1,5 +1,7 @@
 /** Every text on the site, in English (default, at /) and French (at /fr). */
 
+import type { ScreenId } from "./screens";
+
 export type Lang = "en" | "fr";
 export const LANGS: Lang[] = ["en", "fr"];
 
@@ -51,7 +53,8 @@ const en = {
     lead: "Rohy links your Android and your computer. Text you copy on one arrives on the other, over your Wi-Fi, end-to-end encrypted. No account, no cloud.",
     downloadFree: "Download for free",
     seeReleases: "See what’s new",
-    versionLine: (v: string) => `Version ${v} · free`,
+    versionLine: (v: string) => `Version ${v} · free and open source`,
+    sourceCode: "source code",
     illustration: "A phone and a computer smiling at each other, linked by a heart",
     sentChip: "Text sent to the computer",
     downloadTitle: "Download Rohy",
@@ -82,14 +85,41 @@ const en = {
         note: "A .tar.gz archive with the rohy program.",
       },
     },
-    whyTitle: "Why Rohy",
-    features: [
-      { mark: "E2E", title: "End-to-end encrypted", text: "Only your phone and your computer can read what you copy." },
-      { mark: "Wi-Fi", title: "On your Wi-Fi, no cloud", text: "Text travels straight across your local network. Nothing is stored anywhere else." },
-      { mark: "0", title: "No account", text: "No sign-up: you pair your devices with a QR code." },
-      { mark: "⇢", title: "From any app", text: "The handle on the edge of the screen sends text even from a full-screen game." },
+    trustLabel: "In short",
+    trust: [
+      { mark: "E2E", title: "End-to-end encrypted", text: "Only your two devices can read what goes across." },
+      { mark: "Wi-Fi", title: "On your Wi-Fi", text: "Straight across, no server, no cloud." },
+      { mark: "QR", title: "No account", text: "Pair with a QR code, that’s all." },
+      { mark: "0 €", title: "Free and open source", text: "Open code, no ads, no trackers." },
+    ],
+    privacyLink: "What Rohy reads, and what it never reads →",
+    featuresTitle: "What Rohy can do",
+    featuresLead: "What you copy on the computer lands on the phone by itself. The other way, Android asks for a gesture from you: Rohy gives you several, pick yours.",
+    clipLabel: "Video: a text selected on the phone is sent, then pasted on the Mac.",
+    clipCaption: "Chosen on the phone, pasted on the Mac a second later.",
+    toPhone: {
+      title: "From the computer to the phone",
+      badge: "Automatic",
+      heading: "Copy on the computer, it’s already on the phone",
+      text: "Cmd+C or Ctrl+C, and the text is in the phone’s clipboard. Nothing to tap, even with the phone in your pocket. Rohy sits quietly in the Mac menu bar, or next to the clock on Windows and Linux.",
+      alt: "The Rohy menu in the Mac menu bar, connected to the phone.",
+    },
+    toComputer: {
+      title: "From the phone to the computer",
+      badge: "One gesture, your choice",
+      items: [
+        { shot: "tile" as ScreenId, title: "Quick Settings tile", text: "Copy, swipe down from the top, tap “Send to computer”.", alt: "Android Quick Settings with the Rohy “Send to computer” tile." },
+        { shot: "handle" as ScreenId, title: "Handle on the edge", text: "Swipe the small handle: the text goes, even from a full-screen game.", alt: "The Rohy handle pulled out on the edge of the screen." },
+        { shot: "selection" as ScreenId, title: "Selection and Share", text: "Select a text, then “Send to computer”. Or Share → Rohy.", alt: "The text selection menu with “Send to computer”." },
+      ],
+    },
+    upcomingTitle: "Coming soon",
+    upcoming: [
+      { shot: "copyWatch" as ScreenId, badge: "Next version", title: "Send on copy", text: "Tap “Copy” and it’s sent. Off by default; passwords are never sent on their own.", alt: "The Rohy screen to turn on sending on copy." },
+      { shot: "concealed" as ScreenId, badge: "Coming soon", title: "Verification codes", text: "The code you copy on the phone reaches the computer, hidden, and is wiped after a minute.", alt: "A Mac notification from Rohy saying “Hidden content”." },
     ],
     stepsTitle: "Ready in three steps",
+    guideLink: "Step-by-step guide →",
     steps: [
       "Install Rohy on your computer and on your Android.",
       "On the computer, choose “Pair a phone”, then scan the QR code with the app.",
@@ -188,7 +218,8 @@ const fr: Dict = {
     lead: "Rohy relie ton Android et ton ordinateur. Un texte copié d’un côté arrive de l’autre, sur ton Wi-Fi, chiffré de bout en bout. Sans compte, sans cloud.",
     downloadFree: "Télécharger gratuitement",
     seeReleases: "Voir les nouveautés",
-    versionLine: (v: string) => `Version ${v} · gratuite`,
+    versionLine: (v: string) => `Version ${v} · gratuite et libre`,
+    sourceCode: "code source",
     illustration: "Un téléphone et un ordinateur qui se sourient, reliés par un cœur",
     sentChip: "Texte envoyé à l’ordinateur",
     downloadTitle: "Télécharger Rohy",
@@ -219,14 +250,41 @@ const fr: Dict = {
         note: "Archive .tar.gz avec l’exécutable rohy.",
       },
     },
-    whyTitle: "Pourquoi Rohy",
-    features: [
-      { mark: "E2E", title: "Chiffré de bout en bout", text: "Seuls ton téléphone et ton ordinateur peuvent lire ce que tu copies." },
-      { mark: "Wi-Fi", title: "Sur ton Wi-Fi, sans cloud", text: "Les textes passent directement sur ton réseau local. Rien n’est stocké ailleurs." },
-      { mark: "0", title: "Sans compte", text: "Pas d’inscription : on associe les appareils avec un QR code." },
-      { mark: "⇢", title: "Depuis n’importe quelle app", text: "La poignée sur le bord de l’écran envoie un texte même depuis un jeu en plein écran." },
+    trustLabel: "En bref",
+    trust: [
+      { mark: "E2E", title: "Chiffré de bout en bout", text: "Seuls tes deux appareils lisent ce qui passe." },
+      { mark: "Wi-Fi", title: "Sur ton Wi-Fi", text: "Directement, sans serveur ni cloud." },
+      { mark: "QR", title: "Sans compte", text: "On associe avec un QR code, c’est tout." },
+      { mark: "0 €", title: "Gratuit et libre", text: "Code ouvert, pas de pub, pas de traceur." },
+    ],
+    privacyLink: "Ce que Rohy lit, et ce qu’il ne lit jamais →",
+    featuresTitle: "Ce que Rohy sait faire",
+    featuresLead: "Ce que tu copies sur l’ordinateur arrive tout seul sur le téléphone. Dans l’autre sens, Android exige un geste de ta part : Rohy t’en propose plusieurs, choisis le tien.",
+    clipLabel: "Vidéo : un texte sélectionné sur le téléphone est envoyé, puis collé sur le Mac.",
+    clipCaption: "Choisi sur le téléphone, collé sur le Mac une seconde plus tard.",
+    toPhone: {
+      title: "De l’ordinateur au téléphone",
+      badge: "Automatique",
+      heading: "Copie sur l’ordinateur, c’est déjà sur le téléphone",
+      text: "Cmd+C ou Ctrl+C, et le texte est dans le presse-papiers du téléphone. Rien à toucher, même téléphone en poche. Rohy vit discrètement dans la barre des menus du Mac, ou près de l’horloge sur Windows et Linux.",
+      alt: "Le menu de Rohy dans la barre des menus du Mac, connecté au téléphone.",
+    },
+    toComputer: {
+      title: "Du téléphone à l’ordinateur",
+      badge: "Un geste, au choix",
+      items: [
+        { shot: "tile" as ScreenId, title: "Tuile des réglages rapides", text: "Copie, glisse depuis le haut, touche « Envoyer à l’ordinateur ».", alt: "Les réglages rapides d’Android avec la tuile « Envoyer à l’ordinateur » de Rohy." },
+        { shot: "handle" as ScreenId, title: "Poignée sur le bord", text: "Fais glisser la petite poignée : ça part, même depuis un jeu en plein écran.", alt: "La poignée de Rohy ouverte sur le bord de l’écran." },
+        { shot: "selection" as ScreenId, title: "Sélection et partage", text: "Sélectionne un texte, puis « Envoyer à l’ordinateur ». Ou Partager → Rohy.", alt: "Le menu de sélection de texte avec « Envoyer à l’ordinateur »." },
+      ],
+    },
+    upcomingTitle: "Bientôt",
+    upcoming: [
+      { shot: "copyWatch" as ScreenId, badge: "Prochaine version", title: "Envoyer dès la copie", text: "Touche « Copier », c’est parti. Option éteinte par défaut ; les mots de passe ne partent jamais seuls.", alt: "L’écran de Rohy pour activer l’envoi dès la copie." },
+      { shot: "concealed" as ScreenId, badge: "Bientôt", title: "Codes de vérification", text: "Le code copié sur le téléphone arrive sur l’ordinateur, masqué, et s’efface au bout d’une minute.", alt: "Une notification de Rohy sur le Mac : « Contenu masqué »." },
     ],
     stepsTitle: "Prêt en trois gestes",
+    guideLink: "Le guide pas à pas →",
     steps: [
       "Installe Rohy sur ton ordinateur et sur ton Android.",
       "Sur l’ordinateur, choisis « Associer un téléphone », puis scanne le QR code avec l’app.",

@@ -2,8 +2,12 @@ import Link from "next/link";
 import { pathFor, t, type Lang } from "@/content/i18n";
 import { downloadUrl, LATEST, type Platform } from "@/content/releases";
 import { softwareApplication } from "@/content/structuredData";
+import { Clip } from "./Clip";
 import { DownloadIcon, Duo, PlatformIcon } from "./Icons";
 import { Shell } from "./Shell";
+import { Shot } from "./Shot";
+
+const SOURCE_URL = "https://github.com/kinga-org/Rohy";
 
 const PLATFORMS: { id: Platform; tone: "soft" | "sun" }[] = [
   { id: "android", tone: "soft" },
@@ -32,11 +36,91 @@ export function HomePage({ lang }: { lang: Lang }) {
               <a href="#download" className="pill pill-primary"><DownloadIcon />{d.downloadFree}</a>
               <Link href={pathFor(lang, "releases")} className="pill pill-tonal">{d.seeReleases}</Link>
             </div>
-            <span className="small">{d.versionLine(version)}</span>
+            <span className="small">{d.versionLine(version)} · <a href={SOURCE_URL}>{d.sourceCode}</a></span>
           </div>
           <div className="hero-art">
             <Duo label={d.illustration} />
             <span className="chip chip-ok"><span className="dot" />{d.sentChip}</span>
+          </div>
+        </section>
+
+        <section className="trust-band" aria-label={d.trustLabel}>
+          <ul className="trust">
+            {d.trust.map((item, i) => (
+              <li key={item.title}>
+                <span className={`tile ${i % 2 === 0 ? "tile-soft" : "tile-sun"}`} aria-hidden="true">{item.mark}</span>
+                <span className="stack" style={{ gap: 2 }}><strong>{item.title}</strong><span>{item.text}</span></span>
+              </li>
+            ))}
+          </ul>
+          <Link href={pathFor(lang, "privacy")} className="trust-link">{d.privacyLink}</Link>
+        </section>
+
+        <section id="features" className="features" aria-labelledby="features-title">
+          <div className="features-intro">
+            <div className="stack" style={{ gap: 12 }}>
+              <h2 id="features-title" className="features-title">{d.featuresTitle}</h2>
+              <p className="lead lead-lg">{d.featuresLead}</p>
+            </div>
+            <figure className="clip-card">
+              <Clip label={d.clipLabel} />
+              <figcaption>{d.clipCaption}</figcaption>
+            </figure>
+          </div>
+
+          <div className="stack" style={{ gap: 16 }}>
+            <div className="group-head"><h3>{d.toPhone.title}</h3><span className="badge badge-ok">{d.toPhone.badge}</span></div>
+            <article className="wide-feature">
+              <div className="stack" style={{ gap: 10 }}>
+                <h4>{d.toPhone.heading}</h4>
+                <p>{d.toPhone.text}</p>
+              </div>
+              <div className="shot-stage shot-stage-soft"><Shot id="macMenu" alt={d.toPhone.alt} /></div>
+            </article>
+          </div>
+
+          <div className="stack" style={{ gap: 16 }}>
+            <div className="group-head"><h3>{d.toComputer.title}</h3><span className="badge badge-soft">{d.toComputer.badge}</span></div>
+            <div className="gesture-grid">
+              {d.toComputer.items.map((item, i) => (
+                <article key={item.title} className="gesture">
+                  <div className={`shot-stage ${i % 2 === 0 ? "shot-stage-sun" : "shot-stage-soft"}`}><Shot id={item.shot} alt={item.alt} /></div>
+                  <div className="stack" style={{ gap: 6 }}>
+                    <h4>{item.title}</h4>
+                    <p>{item.text}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <div className="upcoming">
+            <h3>{d.upcomingTitle}</h3>
+            <div className="upcoming-grid">
+              {d.upcoming.map((item) => (
+                <article key={item.title} className="upcoming-item">
+                  <Shot id={item.shot} alt={item.alt} small />
+                  <div className="stack" style={{ gap: 6 }}>
+                    <div className="group-head"><h4>{item.title}</h4><span className="badge badge-sun">{item.badge}</span></div>
+                    <p>{item.text}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="section steps-band" aria-labelledby="steps-title">
+          <div className="wrap stack" style={{ gap: 32 }}>
+            <div className="steps-head">
+              <h2 id="steps-title" className="section-title">{d.stepsTitle}</h2>
+              <Link href={pathFor(lang, "guide")}>{d.guideLink}</Link>
+            </div>
+            <ol className="steps">
+              {d.steps.map((step, i) => (
+                <li key={step}><span className="step-num" aria-hidden="true">{i + 1}</span><span>{step}</span></li>
+              ))}
+            </ol>
           </div>
         </section>
 
@@ -63,32 +147,6 @@ export function HomePage({ lang }: { lang: Lang }) {
                 );
               })}
             </div>
-          </div>
-        </section>
-
-        <section className="section" aria-labelledby="why-title">
-          <div className="wrap stack" style={{ gap: 32 }}>
-            <h2 id="why-title" className="section-title">{d.whyTitle}</h2>
-            <div className="grid-cards">
-              {d.features.map((f, i) => (
-                <article key={f.title} className="feature">
-                  <span className={`tile ${i % 2 === 0 ? "tile-soft" : "tile-sun"}`} aria-hidden="true">{f.mark}</span>
-                  <h3>{f.title}</h3>
-                  <p>{f.text}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section steps-band" aria-labelledby="steps-title">
-          <div className="wrap stack" style={{ gap: 32 }}>
-            <h2 id="steps-title" className="section-title">{d.stepsTitle}</h2>
-            <ol className="steps">
-              {d.steps.map((step, i) => (
-                <li key={step}><span className="step-num" aria-hidden="true">{i + 1}</span><span>{step}</span></li>
-              ))}
-            </ol>
           </div>
         </section>
 

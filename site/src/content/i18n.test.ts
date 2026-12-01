@@ -26,7 +26,9 @@ describe("featuresPath", () => {
 
 describe("dictionaries", () => {
   it("have the same lists in both languages", () => {
-    expect(DICTS.fr.home.features).toHaveLength(DICTS.en.home.features.length);
+    expect(DICTS.fr.home.trust).toHaveLength(DICTS.en.home.trust.length);
+    expect(DICTS.fr.home.toComputer.items).toHaveLength(DICTS.en.home.toComputer.items.length);
+    expect(DICTS.fr.home.upcoming).toHaveLength(DICTS.en.home.upcoming.length);
     expect(DICTS.fr.home.steps).toHaveLength(DICTS.en.home.steps.length);
   });
 
@@ -36,6 +38,13 @@ describe("dictionaries", () => {
       else if (value && typeof value === "object") Object.values(value).forEach(walk);
     };
     walk(DICTS);
+  });
+});
+
+describe("home features", () => {
+  it("mark what is not released yet", () => {
+    expect(DICTS.en.home.upcoming.map((u) => u.badge)).toEqual(["Next version", "Coming soon"]);
+    expect(DICTS.fr.home.upcoming.map((u) => u.badge)).toEqual(["Prochaine version", "Bientôt"]);
   });
 });
 
