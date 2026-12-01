@@ -159,11 +159,8 @@ impl App {
                 .expiry
                 .due(now, platform::current_clipboard_text().as_deref())
         {
-            self.clipboard_logic
-                .lock()
-                .expect("clipboard logic lock")
-                .mark_written("");
-            platform::write_clipboard(&mut self.writer, "", false);
+            // Clear, not write "": an empty text could be read as new and sent to the phone unmarked.
+            platform::clear_clipboard(&mut self.writer);
         }
         let mut tasks = Vec::new();
         while let Ok(event) = MenuEvent::receiver().try_recv() {

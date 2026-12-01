@@ -264,6 +264,30 @@ mod tests {
     }
 
     #[test]
+    fn a_sensitive_clip_is_written_sensitive() {
+        let mut model = Model::default();
+        let galaxy = device(1, "Galaxy");
+        let clip = Clip {
+            sensitive: true,
+            ..Clip::new("482913")
+        };
+        assert_eq!(
+            model.apply(
+                Event::Received {
+                    clip,
+                    device: galaxy.clone()
+                },
+                vec![galaxy],
+                0
+            ),
+            Effect::WriteClipboard {
+                text: "482913".into(),
+                sensitive: true
+            }
+        );
+    }
+
+    #[test]
     fn header_and_rows_describe_each_state() {
         let galaxy = TrustedDevice {
             paired_at: 1_794_916_800, // 2026-11-17 12:00 UTC: the 17th from UTC−11 to UTC+11.

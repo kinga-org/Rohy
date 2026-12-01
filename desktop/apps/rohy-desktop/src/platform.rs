@@ -97,6 +97,15 @@ pub fn write_clipboard(
     }
 }
 
+/// Empties the clipboard (used to drop an expired secret). Nothing is written, so the watcher has no
+/// text to send back: an empty clipboard never syncs, and the secret stays its last seen text.
+pub fn clear_clipboard(clipboard: &mut Option<arboard::Clipboard>) -> bool {
+    if clipboard.is_none() {
+        *clipboard = arboard::Clipboard::new().ok();
+    }
+    clipboard.as_mut().is_some_and(|c| c.clear().is_ok())
+}
+
 pub struct Tray {
     _icon: TrayIcon,
     pub status: MenuItem,
