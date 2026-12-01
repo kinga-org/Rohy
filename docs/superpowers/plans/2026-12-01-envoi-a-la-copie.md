@@ -34,7 +34,7 @@ dès la copie (phase 13) » (`CopyHome`, `CopyActivate`, `CopyRestricted`). Code
 
 ---
 
-### Tâche 1 : Repérage des copies (`CopySignals`)
+### Task 1: Repérage des copies (`CopySignals`)
 
 **Fichiers :**
 - Créer : `android/app/src/main/kotlin/app/rohy/CopySignals.kt` (copie de la version du POC)
@@ -48,7 +48,7 @@ dès la copie (phase 13) » (`CopyHome`, `CopyActivate`, `CopyRestricted`). Code
 - [ ] **Étape 3 :** `./gradlew :app:testDebugUnitTest --tests app.rohy.CopySignalsTest` → PASS.
 - [ ] **Étape 4 :** commit `feat(android): recognise copy signals from accessibility events`.
 
-### Tâche 2 : Règle d'envoi et anti-écho (`CopySendRules`, `ClipEcho`)
+### Task 2: Règle d'envoi et anti-écho (`CopySendRules`, `ClipEcho`)
 
 **Fichiers :**
 - Créer : `android/app/src/main/kotlin/app/rohy/CopySendRules.kt`
@@ -76,7 +76,7 @@ dès la copie (phase 13) » (`CopyHome`, `CopyActivate`, `CopyRestricted`). Code
 - [ ] **Étape 4 :** tests → PASS.
 - [ ] **Étape 5 :** commit `feat(android): rules for sending on copy, with echo guard`.
 
-### Tâche 3 : Service d'accessibilité (`CopyWatchService`)
+### Task 3: Service d'accessibilité (`CopyWatchService`)
 
 **Fichiers :**
 - Créer : `android/app/src/main/kotlin/app/rohy/CopyWatchService.kt` (porté du POC)
@@ -99,7 +99,7 @@ dès la copie (phase 13) » (`CopyHome`, `CopyActivate`, `CopyRestricted`). Code
 - [ ] **Étape 2 :** build release + lint + `check-r8-registrars.sh` → OK.
 - [ ] **Étape 3 :** commit `feat(android): accessibility service that sends on copy`.
 
-### Tâche 4 : Interrupteur, activation et aide (UI)
+### Task 4: Interrupteur, activation et aide (UI)
 
 **Fichiers :**
 - Modifier : `android/app/src/main/kotlin/app/rohy/Screens.kt`
@@ -123,7 +123,7 @@ dès la copie (phase 13) » (`CopyHome`, `CopyActivate`, `CopyRestricted`). Code
 - [ ] **Étape 4 :** `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` → OK ; comparer chaque écran à la maquette (capture sur le Samsung).
 - [ ] **Étape 5 :** commit `feat(android): switch, activation and restricted-settings help for sending on copy`.
 
-### Tâche 5 : Essai sur téléphone, docs, PR
+### Task 5: Essai sur téléphone, docs, PR
 
 **Fichiers :**
 - Modifier : `docs/phases/13-envoi-a-la-copie.md` (statut, résultats), `docs/avancement/README.md` (ligne phase 13, « pas encore publié »), journal `docs/avancement/2026-12-01.md` (créer), `docs/protocol.md` (section « Hygiène des secrets » : règle Android automatique vs geste), `site/src/content/releases.ts` (`UPCOMING` : une ligne EN/FR « Android: copy a text, it goes to the computer on its own (option). » / « Android : copie un texte, il part tout seul vers l'ordinateur (option). »).
