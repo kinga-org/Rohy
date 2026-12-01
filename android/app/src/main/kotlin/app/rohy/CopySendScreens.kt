@@ -66,7 +66,7 @@ fun CopySendActivateScreen(onOpenSettings: () -> Unit, onLater: () -> Unit, onRe
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                "Android ouvre Accessibilité : touche « Rohy », puis active-le.",
+                "Dans Accessibilité, ouvre « Applications installées » (ou « téléchargées »), touche « Rohy : envoyer dès la copie », puis active-le.",
                 style = RohyText.small, color = c.muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
             )
             PrimaryButton("Ouvrir les réglages d'accessibilité", icon = null, onClick = onOpenSettings)
