@@ -31,6 +31,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // POC build installs next to the released app (different package, debug key).
+            applicationIdSuffix = ".poc"
+            versionNameSuffix = "-poc"
+        }
         release {
             signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
             isMinifyEnabled = true

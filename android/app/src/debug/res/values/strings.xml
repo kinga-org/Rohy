@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rohy POC</string>
+    <string name="copy_watch_label">Rohy POC : envoi à la copie</string>
+    <string name="copy_watch_description">Test : quand tu touches « Copier », Rohy envoie le texte copié à ton ordinateur. Rohy ne lit ni ne garde rien d\'autre.</string>
+</resources>
