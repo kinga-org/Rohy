@@ -34,7 +34,7 @@ import app.rohy.core.PairingPayload
 import kotlinx.coroutines.delay
 
 /** Screens reached from the home screen. */
-private enum class Screen { HOME, RELIABILITY, JOURNAL, HANDLE_PERMISSION }
+private enum class Screen { HOME, RELIABILITY, JOURNAL, HANDLE_PERMISSION, COPY_ACTIVATE, COPY_RESTRICTED }
 
 class MainActivity : ComponentActivity() {
     private lateinit var storage: Storage
@@ -44,6 +44,11 @@ class MainActivity : ComponentActivity() {
     private var tileAdded by mutableStateOf(false)
     /** Set while the user is in Android's "Afficher par-dessus les autres apps" screen for the edge handle. */
     private var handlePermissionAsked = false
+    private var copySend by mutableStateOf(CopySendState.Off)
+    /** Set while the user is in Android's Accessibility settings for "send on copy". */
+    private var copySettingsAsked = false
+    /** Back from Accessibility settings on Android 13+ without the service: show the "restricted setting" help. */
+    private var copyNeedsHelp by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,7 +71,13 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
-                BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
+                BackHandler(enabled = screen != Screen.HOME) {
+                    screen = when (screen) {
+                        Screen.COPY_RESTRICTED -> Screen.COPY_ACTIVATE
+                        Screen.COPY_ACTIVATE -> { copySendLater(); Screen.HOME }
+                        else -> Screen.HOME
+                    }
+                }
                 val mac = pairedMac
                 when {
                     mac == null -> OnboardingScreen(onScan = ::scanQrCode, onPasteCode = ::pairFromClipboard)
@@ -75,6 +86,30 @@ class MainActivity : ComponentActivity() {
                         // Back on the home screen as soon as the permission came back granted.
                         LaunchedEffect(handleEnabled) { if (handleEnabled) screen = Screen.HOME }
                         HandlePermissionScreen(onAllow = ::askHandlePermission, onLater = { screen = Screen.HOME })
+                    }
+                    screen == Screen.COPY_ACTIVATE -> {
+                        LaunchedEffect(copySend) { if (copySend == CopySendState.On) screen = Screen.HOME }
+                        LaunchedEffect(copyNeedsHelp) {
+                            if (copyNeedsHelp) {
+                                copyNeedsHelp = false
+                                screen = Screen.COPY_RESTRICTED
+                            }
+                        }
+                        CopySendActivateScreen(
+                            onOpenSettings = ::openAccessibilitySettings,
+                            onLater = { copySendLater(); screen = Screen.HOME },
+                            onRestrictedHelp = { screen = Screen.COPY_RESTRICTED },
+                        )
+                    }
+                    screen == Screen.COPY_RESTRICTED -> {
+                        LaunchedEffect(copySend) { if (copySend == CopySendState.On) screen = Screen.HOME }
+                        // Already on the help: "Réessayer" that came back without the service stays here.
+                        LaunchedEffect(copyNeedsHelp) { copyNeedsHelp = false }
+                        RestrictedSettingsScreen(
+                            onOpenAppInfo = ::openAppInfo,
+                            onRetry = ::openAccessibilitySettings,
+                            onBack = { screen = Screen.COPY_ACTIVATE },
+                        )
                     }
                     screen == Screen.JOURNAL ->
                         JournalScreen(journalDays(journal, System.currentTimeMillis())) { screen = Screen.HOME }
@@ -96,6 +131,13 @@ class MainActivity : ComponentActivity() {
                         onToggleHandle = { on ->
                             if (on && !Settings.canDrawOverlays(this)) screen = Screen.HANDLE_PERMISSION else setHandle(on)
                         },
+                        copySend = copySend,
+                        onToggleCopySend = { on ->
+                            storage.copySendEnabled = on
+                            refreshCopySend()
+                            // Off needs nothing more: the service switches itself off on its next event.
+                            if (on && copySend != CopySendState.On) screen = Screen.COPY_ACTIVATE
+                        },
                         onOpenReliability = { screen = Screen.RELIABILITY },
                         onOpenJournal = { screen = Screen.JOURNAL },
                         onForget = ::forgetMac,
@@ -116,6 +158,40 @@ class MainActivity : ComponentActivity() {
         }
         // The permission can be withdrawn in Android's settings: the switch follows.
         if (handleEnabled && !Settings.canDrawOverlays(this)) handleEnabled = false
+        refreshCopySend()
+        if (copySettingsAsked) {
+            copySettingsAsked = false
+            if (copySend != CopySendState.On && Build.VERSION.SDK_INT >= 33) copyNeedsHelp = true
+        }
+    }
+
+    private fun refreshCopySend() {
+        copySend = copySendState(storage.copySendEnabled, CopyWatchService.isEnabled(this))
+    }
+
+    /** "Plus tard" on the activation screen: the switch goes back off instead of showing "Coupé par Android". */
+    private fun copySendLater() {
+        storage.copySendEnabled = false
+        refreshCopySend()
+    }
+
+    private fun openAccessibilitySettings() {
+        copySettingsAsked = true
+        val component = ComponentName(this, CopyWatchService::class.java).flattenToString()
+        // Android 13+ has a page for one service, but its action is not in the public SDK and the system may
+        // refuse it to apps: tried first, then the Accessibility list with Rohy highlighted where Settings supports it.
+        if (Build.VERSION.SDK_INT >= 33) {
+            val details = Intent(ACTION_ACCESSIBILITY_DETAILS_SETTINGS).putExtra(Intent.EXTRA_COMPONENT_NAME, component)
+            if (runCatching { startActivity(details) }.isSuccess) return
+        }
+        val list = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            .putExtra(EXTRA_FRAGMENT_ARG_KEY, component)
+            .putExtra(EXTRA_SHOW_FRAGMENT_ARGS, Bundle().apply { putString(EXTRA_FRAGMENT_ARG_KEY, component) })
+        startActivity(list)
+    }
+
+    private fun openAppInfo() {
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
     }
 
     private fun askHandlePermission() {
@@ -259,6 +335,12 @@ class MainActivity : ComponentActivity() {
 
 private const val REQUEST_STARTUP = 1
 private const val REQUEST_LOCAL_NETWORK = 2
+
+/** Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS (API 33), hidden from the public SDK. */
+private const val ACTION_ACCESSIBILITY_DETAILS_SETTINGS = "android.settings.ACCESSIBILITY_DETAILS_SETTINGS"
+/** Settings app extras that scroll to and highlight one entry of a list. */
+private const val EXTRA_FRAGMENT_ARG_KEY = ":settings:fragment_args_key"
+private const val EXTRA_SHOW_FRAGMENT_ARGS = ":settings:show_fragment_args"
 
 private val HUAWEI_APP_LAUNCH_SCREENS = listOf(
     ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
