@@ -95,8 +95,6 @@ const en = {
     privacyLink: "What Rohy reads, and what it never reads →",
     featuresTitle: "What Rohy can do",
     featuresLead: "What you copy on the computer lands on the phone by itself. The other way, Android asks for a gesture from you: Rohy gives you several, pick yours.",
-    clipLabel: "Video: a text is selected on the phone, then sent with “Send to computer”.",
-    clipCaption: "Select, “Send to computer”: it’s already in the Mac clipboard.",
     toPhone: {
       title: "From the computer to the phone",
       badge: "Automatic",
@@ -362,8 +360,6 @@ const fr: Dict = {
     privacyLink: "Ce que Rohy lit, et ce qu’il ne lit jamais →",
     featuresTitle: "Ce que Rohy sait faire",
     featuresLead: "Ce que tu copies sur l’ordinateur arrive tout seul sur le téléphone. Dans l’autre sens, Android exige un geste de ta part : Rohy t’en propose plusieurs, choisis le tien.",
-    clipLabel: "Vidéo : un texte est sélectionné sur le téléphone, puis envoyé avec « Envoyer à l’ordinateur ».",
-    clipCaption: "Sélectionne, « Envoyer à l’ordinateur » : c’est déjà dans le presse-papiers du Mac.",
     toPhone: {
       title: "De l’ordinateur au téléphone",
       badge: "Automatique",

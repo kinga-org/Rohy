@@ -13,7 +13,7 @@ publiés). Anglais à `/`, français à `/fr/`.
     (le dépôt GitHub est privé, ses releases ne sont pas téléchargeables par le public).
 - **Captures** : `public/screens/`, listées dans `src/content/screens.ts` (un test vérifie que chaque
   fichier existe). Texte de démo seulement ; barre d'état, barre d'adresse et noms d'appareils retirés
-  ou floutés. WebP (`cwebp -q 82`) ; le clip est un MP4 muet (`adb shell screenrecord`).
+  ou floutés. WebP (`cwebp -q 82`).
 - **Maquette** : canvas « Rohy — site vitrine » (https://claude.ai/artifact/DridFj4pX5YrDQvkvS5M9w).
 
 Tout tient dans l'offre gratuite de Cloudflare (Workers, D1, R2, Turnstile).

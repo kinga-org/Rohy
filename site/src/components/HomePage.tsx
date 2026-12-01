@@ -2,7 +2,6 @@ import Link from "next/link";
 import { pathFor, t, type Lang } from "@/content/i18n";
 import { downloadUrl, LATEST, type Platform } from "@/content/releases";
 import { softwareApplication } from "@/content/structuredData";
-import { Clip } from "./Clip";
 import { DownloadIcon, Duo, PlatformIcon } from "./Icons";
 import { Shell } from "./Shell";
 import { Shot } from "./Shot";
@@ -58,14 +57,8 @@ export function HomePage({ lang }: { lang: Lang }) {
 
         <section id="features" className="features" aria-labelledby="features-title">
           <div className="features-intro">
-            <div className="stack" style={{ gap: 12 }}>
-              <h2 id="features-title" className="features-title">{d.featuresTitle}</h2>
-              <p className="lead lead-lg">{d.featuresLead}</p>
-            </div>
-            <figure className="clip-card">
-              <Clip label={d.clipLabel} />
-              <figcaption>{d.clipCaption}</figcaption>
-            </figure>
+            <h2 id="features-title" className="features-title">{d.featuresTitle}</h2>
+            <p className="lead lead-lg">{d.featuresLead}</p>
           </div>
 
           <div className="stack" style={{ gap: 16 }}>

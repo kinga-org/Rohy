@@ -33,8 +33,8 @@ Sélecteur de langue EN | FR : dans l'en-tête sur ordinateur, en bas du menu su
   `rohy-downloads` (fichiers 0.1.2 à 0.1.4), clés Turnstile, Worker `rohy-site`. Pages, 404, API des
   avis et téléchargements vérifiés en ligne ; le widget Turnstile se charge avec la vraie clé.
 
-- Site enrichi (2026-12-01) : section « Ce que Rohy sait faire » avec vraies captures (Samsung, Mac) et
-  clip, bandeau de garanties, page Guide (installer sur chaque système, associer, gestes d'envoi,
+- Site enrichi (2026-12-01) : section « Ce que Rohy sait faire » avec vraies captures (Samsung, Mac),
+  bandeau de garanties, page Guide (installer sur chaque système, associer, gestes d'envoi,
   envoi dès la copie avec l'aide « Paramètre restreint », FAQ) et page Confidentialité (ce que Rohy lit
   et ne lit jamais, chiffrement, accessibilité, limites). Envoi dès la copie marqué « Prochaine
   version », codes de vérification « Bientôt ». Conception :

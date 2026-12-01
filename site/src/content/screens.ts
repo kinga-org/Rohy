@@ -22,5 +22,3 @@ export const SCREENS: Record<ScreenId, Screen> = {
   copyWatch: { file: "/screens/copy-watch.webp", device: "panel", width: 720, height: 913 },
 };
 
-/** Short muted loop: text chosen on the phone, pasted on the Mac. */
-export const CLIP = { video: "/screens/clip.mp4", poster: "/screens/clip-poster.webp", width: 540, height: 1170 };
