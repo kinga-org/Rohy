@@ -57,6 +57,15 @@ describe("guide", () => {
   });
 });
 
+describe("privacy", () => {
+  it("lists the same points in both languages and says the protocol is not audited", () => {
+    expect(DICTS.fr.privacy.reads).toHaveLength(DICTS.en.privacy.reads.length);
+    expect(DICTS.fr.privacy.never).toHaveLength(DICTS.en.privacy.never.length);
+    expect(DICTS.en.privacy.limits.text).toContain("audited");
+    expect(DICTS.fr.privacy.limits.text).toContain("audité");
+  });
+});
+
 describe("formatDate", () => {
   it("writes the date in the page language", () => {
     expect(formatDate("2026-11-19", "en")).toBe("November 19, 2026");
