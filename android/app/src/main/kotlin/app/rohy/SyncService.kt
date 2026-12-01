@@ -235,6 +235,7 @@ class SyncService : Service() {
                 putBoolean(key, true)
             }
         }
+        ClipEcho.lastReceivedHash = clip.text.hashCode()
         getSystemService(ClipboardManager::class.java).setPrimaryClip(data)
     }
 
