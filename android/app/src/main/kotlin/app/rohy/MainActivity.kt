@@ -187,7 +187,10 @@ class MainActivity : ComponentActivity() {
         val list = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
             .putExtra(EXTRA_FRAGMENT_ARG_KEY, component)
             .putExtra(EXTRA_SHOW_FRAGMENT_ARGS, Bundle().apply { putString(EXTRA_FRAGMENT_ARG_KEY, component) })
-        startActivity(list)
+        if (runCatching { startActivity(list) }.isSuccess) return
+        // Last resort: Rohy's app info page. If nothing opens, nothing is pending on return.
+        val appInfo = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+        if (runCatching { startActivity(appInfo) }.isFailure) copySettingsAsked = false
     }
 
     private fun openAppInfo() {

@@ -10,9 +10,8 @@ class CopySendRulesTest {
         sensitive: Boolean = false,
         enabled: Boolean = true,
         connected: Boolean = true,
-        lastSentHash: Int? = null,
-        lastReceivedHash: Int? = null,
-    ) = CopySendRules.decide(text, sensitive, enabled, connected, lastSentHash, lastReceivedHash)
+        lastSyncedHash: Int? = null,
+    ) = CopySendRules.decide(text, sensitive, enabled, connected, lastSyncedHash)
 
     @Test
     fun `sends a new text when on and connected`() {
@@ -36,19 +35,34 @@ class CopySendRulesTest {
 
     @Test
     fun `does not send back what the computer just sent`() {
-        assertEquals(CopyDecision.FromComputer, decide(lastReceivedHash = "hello".hashCode()))
+        assertEquals(CopyDecision.AlreadySynced, decide(lastSyncedHash = "hello".hashCode()))
     }
 
     @Test
-    fun `sends the same text once`() {
-        assertEquals(CopyDecision.Repeat, decide(text = "a", lastSentHash = "a".hashCode()))
-        assertEquals(CopyDecision.Send, decide(text = "b", lastSentHash = "a".hashCode()))
+    fun `same text twice is already synced`() {
+        assertEquals(CopyDecision.AlreadySynced, decide(text = "a", lastSyncedHash = "a".hashCode()))
+        assertEquals(CopyDecision.Send, decide(text = "b", lastSyncedHash = "a".hashCode()))
+    }
+
+    @Test
+    fun `copy A, receive B, copy A again sends A`() {
+        // The last synced text is B (received from the computer), so copying A again goes out.
+        assertEquals(CopyDecision.Send, decide(text = "A", lastSyncedHash = "B".hashCode()))
+    }
+
+    @Test
+    fun `a received sensitive clip is already synced, with no journal line`() {
+        val decision = decide(text = "secret", sensitive = true, lastSyncedHash = "secret".hashCode())
+        assertEquals(CopyDecision.AlreadySynced, decision)
+        assertNull(CopySendRules.journalLine(decision, 6))
     }
 
     @Test
     fun `journal lines never contain the text`() {
         assertEquals("Envoi automatique (12 caractères)", CopySendRules.journalLine(CopyDecision.Send, 12))
         assertEquals("Copie marquée secrète : pas envoyée", CopySendRules.journalLine(CopyDecision.Sensitive, 5))
-        assertNull(CopySendRules.journalLine(CopyDecision.Repeat, 3))
+        assertNull(CopySendRules.journalLine(CopyDecision.AlreadySynced, 3))
+        assertNull(CopySendRules.journalLine(CopyDecision.Offline, 3))
+        assertNull(CopySendRules.journalLine(CopyDecision.Disabled, 3))
     }
 }

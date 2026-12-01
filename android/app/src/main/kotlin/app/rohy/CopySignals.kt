@@ -16,18 +16,19 @@ object CopySignals {
     )
 
     private val copiedWords = listOf(
-        "copied", "copie", "copiado", "copiato", "kopiert", "skopiowano", "kopyalandi", "gekopieerd",
+        "copied", "copie", "copiado", "copiato", "kopiert", "skopiowano", "kopyalandi", "kopyalandı", "gekopieerd",
         "скопировано", "已复制", "已複製", "コピーしました", "복사됨",
     )
 
     enum class Kind { CopyTap, CopiedNotice }
 
-    /** A tap on a view whose label or id says "Copy" (also "Copier le lien", "Copy link"). */
-    fun tap(texts: List<CharSequence?>, contentDescription: CharSequence?, viewId: String?): Boolean {
+    /**
+     * A tap on a view whose label says "Copy" (also "Copier le lien", "Copy link"). The view id is not
+     * used: the service does not retrieve window content (privacy), so the event carries no source view.
+     */
+    fun tap(texts: List<CharSequence?>, contentDescription: CharSequence?): Boolean {
         val labels = (texts + contentDescription).mapNotNull { it?.toString()?.let(::normalize) }
-        if (labels.any { label -> copyWords.any { label == it || label.startsWith("$it ") } }) return true
-        val id = viewId?.substringAfter(":id/")?.lowercase(Locale.ROOT) ?: return false
-        return id == "copy" || id.startsWith("copy_") || id.endsWith("_copy") || id.contains("action_copy")
+        return labels.any { label -> copyWords.any { label == it || label.startsWith("$it ") } }
     }
 
     /** A toast, announcement or system window saying the text was copied. */

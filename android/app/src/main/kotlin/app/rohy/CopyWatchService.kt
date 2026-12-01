@@ -2,6 +2,7 @@ package app.rohy
 
 import android.accessibilityservice.AccessibilityService
 import android.app.Activity
+import android.app.Notification
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.ComponentName
@@ -13,6 +14,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
+import android.text.Html
 import android.util.Log
 import android.view.Gravity
 import android.view.View
@@ -41,10 +43,10 @@ class CopyWatchService : AccessibilityService() {
         val pkg = event.packageName?.toString() ?: return
         if (pkg == packageName) return
         val kind = when (event.eventType) {
-            AccessibilityEvent.TYPE_VIEW_CLICKED -> {
-                val id = event.source?.viewIdResourceName
-                if (CopySignals.tap(event.text, event.contentDescription, id)) CopySignals.Kind.CopyTap else null
-            }
+            AccessibilityEvent.TYPE_VIEW_CLICKED ->
+                if (CopySignals.tap(event.text, event.contentDescription)) CopySignals.Kind.CopyTap else null
+            // A real notification (a chat message saying "copied") is not a copy; toasts carry no Notification.
+            AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED if event.parcelableData is Notification -> null
             else -> if (CopySignals.notice(event.className, event.text)) CopySignals.Kind.CopiedNotice else null
         } ?: return
         val now = SystemClock.uptimeMillis()
@@ -59,6 +61,8 @@ class CopyWatchService : AccessibilityService() {
 
     private fun read() {
         if (!Storage(this).copySendEnabled) return
+        // Offline the copy would not be sent anyway: do not read the clipboard or take the focus.
+        if (!SyncService.status.value.isConnected) return
         val direct = readClipboard(this)
         if (direct != null) return deliverClip(this, direct)
         readWithOverlay()
@@ -74,8 +78,11 @@ class CopyWatchService : AccessibilityService() {
                 super.onWindowFocusChanged(hasWindowFocus)
                 if (!hasWindowFocus || done) return
                 done = true
-                val text = readClipboard(this@CopyWatchService)
-                removeOverlay()
+                val text = try {
+                    readClipboard(this@CopyWatchService)
+                } finally {
+                    removeOverlay()
+                }
                 if (text != null) deliverClip(this@CopyWatchService, text) else fallbackActivity()
             }
         }
@@ -122,10 +129,6 @@ class CopyWatchService : AccessibilityService() {
         private const val READ_DELAY_MS = 150L
         private const val FOCUS_TIMEOUT_MS = 400L
 
-        /** Hash of the last text sent on copy; shared by the service and the fallback activity. */
-        @Volatile
-        private var lastSentHash: Int? = null
-
         /** Whether the user has switched the service on in Accessibility settings. */
         fun isEnabled(context: Context): Boolean {
             val me = ComponentName(context, CopyWatchService::class.java)
@@ -134,32 +137,40 @@ class CopyWatchService : AccessibilityService() {
             return list.split(':').any { ComponentName.unflattenFromString(it) == me }
         }
 
-        fun readClipboard(context: Context): Read? {
-            val clip = runCatching { context.getSystemService(ClipboardManager::class.java).primaryClip }.getOrNull()
-                ?: return null
-            val text = clip.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
-                ?.takeIf { it.isNotEmpty() } ?: return null
-            val extras = clip.description?.extras
+        /**
+         * Text only: an image or a file (content:// URI) is never sent automatically, and nothing is
+         * streamed. Any failure reads as "nothing to send" so it cannot crash the process.
+         */
+        fun readClipboard(context: Context): Read? = runCatching {
+            val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
+                ?: return@runCatching null
+            val description = clip.description ?: return@runCatching null
+            if (!description.hasMimeType("text/*") || clip.itemCount == 0) return@runCatching null
+            val item = clip.getItemAt(0)
+            val text = (item.text ?: item.htmlText?.let { Html.fromHtml(it, Html.FROM_HTML_MODE_LEGACY) })
+                ?.toString()?.takeIf { it.isNotEmpty() } ?: return@runCatching null
             val key = if (Build.VERSION.SDK_INT >= 33) ClipDescription.EXTRA_IS_SENSITIVE else "android.content.extra.IS_SENSITIVE"
-            return Read(text, extras?.getBoolean(key) == true)
-        }
+            Read(text, description.extras?.getBoolean(key) == true)
+        }.getOrNull()
 
-        /** The one delivery path: apply the rules, send, remember, and journal (never the text). */
+        /** The one delivery path: apply the rules, send, and journal (never the text). SyncService remembers it. */
         fun deliverClip(context: Context, read: Read) {
             val decision = CopySendRules.decide(
                 text = read.text,
                 sensitive = read.sensitive,
                 enabled = Storage(context).copySendEnabled,
                 connected = SyncService.status.value.isConnected,
-                lastSentHash = lastSentHash,
-                lastReceivedHash = ClipEcho.lastReceivedHash,
+                lastSyncedHash = ClipEcho.lastSyncedHash,
             )
             if (decision == CopyDecision.Send) {
-                lastSentHash = read.text.hashCode()
-                SyncService.send(context, read.text)
+                runCatching { SyncService.send(context, read.text) }
+                    .onFailure { Log.d(TAG, "send failed: ${it.javaClass.simpleName}") }
             }
             Log.d(TAG, "decision: $decision")
-            CopySendRules.journalLine(decision, read.text.length)?.let { SyncService.note(context, it) }
+            CopySendRules.journalLine(decision, read.text.length)?.let { line ->
+                runCatching { SyncService.note(context, line) }
+                    .onFailure { Log.d(TAG, "note failed: ${it.javaClass.simpleName}") }
+            }
         }
     }
 }

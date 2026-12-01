@@ -1,26 +1,25 @@
 package app.rohy
 
-enum class CopyDecision { Send, Disabled, Offline, Sensitive, FromComputer, Repeat }
+enum class CopyDecision { Send, Disabled, Offline, AlreadySynced, Sensitive }
 
 /** Pure rule deciding whether a copy made on the phone goes to the computer. */
 object CopySendRules {
+    /**
+     * [lastSyncedHash] is the hash of the last text that crossed between the phone and the computer,
+     * either way: a text equal to it is already on both sides (or was just received), so it is not sent.
+     */
     fun decide(
         text: String,
         sensitive: Boolean,
         enabled: Boolean,
         connected: Boolean,
-        lastSentHash: Int?,
-        lastReceivedHash: Int?,
-    ): CopyDecision {
-        val hash = text.hashCode()
-        return when {
-            !enabled -> CopyDecision.Disabled
-            !connected -> CopyDecision.Offline
-            sensitive -> CopyDecision.Sensitive
-            hash == lastReceivedHash -> CopyDecision.FromComputer
-            hash == lastSentHash -> CopyDecision.Repeat
-            else -> CopyDecision.Send
-        }
+        lastSyncedHash: Int?,
+    ): CopyDecision = when {
+        !enabled -> CopyDecision.Disabled
+        !connected -> CopyDecision.Offline
+        text.hashCode() == lastSyncedHash -> CopyDecision.AlreadySynced
+        sensitive -> CopyDecision.Sensitive
+        else -> CopyDecision.Send
     }
 
     /** Journal line for a decision; never contains the text. Null means stay quiet. */
@@ -31,8 +30,8 @@ object CopySendRules {
     }
 }
 
-/** Remembers the last text written by the computer so it is not sent straight back. */
+/** Remembers the last text synced either way (received from or sent to the computer). */
 object ClipEcho {
     @Volatile
-    var lastReceivedHash: Int? = null
+    var lastSyncedHash: Int? = null
 }

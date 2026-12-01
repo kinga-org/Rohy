@@ -122,6 +122,8 @@ class SyncService : Service() {
             }
             ACTION_SEND -> {
                 if (text.isNullOrEmpty()) return
+                // Every send (tile, handle, share, menu, on copy) is now on both sides: no automatic resend.
+                ClipEcho.lastSyncedHash = text.hashCode()
                 val clip = Clip(text = text)
                 // The session queues the clip until it is authenticated.
                 mutableActivity.value = Activity(System.currentTimeMillis(), sent = true)
@@ -236,7 +238,7 @@ class SyncService : Service() {
                 putBoolean(key, true)
             }
         }
-        ClipEcho.lastReceivedHash = clip.text.hashCode()
+        ClipEcho.lastSyncedHash = clip.text.hashCode()
         getSystemService(ClipboardManager::class.java).setPrimaryClip(data)
     }
 

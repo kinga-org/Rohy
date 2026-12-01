@@ -7,20 +7,18 @@ import org.junit.Test
 class CopySignalsTest {
     @Test
     fun `taps on Copy buttons and menu items`() {
-        assertTrue(CopySignals.tap(listOf("Copier"), null, null))
-        assertTrue(CopySignals.tap(listOf("Copy"), null, null))
-        assertTrue(CopySignals.tap(listOf("Copier le lien"), null, null))
-        assertTrue(CopySignals.tap(emptyList(), "Copy link", null))
-        assertTrue(CopySignals.tap(emptyList(), null, "com.whatsapp:id/menuitem_copy"))
-        assertTrue(CopySignals.tap(emptyList(), null, "android:id/copy"))
+        assertTrue(CopySignals.tap(listOf("Copier"), null))
+        assertTrue(CopySignals.tap(listOf("Copy"), null))
+        assertTrue(CopySignals.tap(listOf("Copier le lien"), null))
+        assertTrue(CopySignals.tap(emptyList(), "Copy link"))
     }
 
     @Test
     fun `other taps are ignored`() {
-        assertFalse(CopySignals.tap(listOf("Copyright 2026"), null, null))
-        assertFalse(CopySignals.tap(listOf("Coller"), null, "android:id/paste"))
-        assertFalse(CopySignals.tap(listOf("Partager"), "Share", "com.app:id/share"))
-        assertFalse(CopySignals.tap(emptyList(), null, null))
+        assertFalse(CopySignals.tap(listOf("Copyright 2026"), null))
+        assertFalse(CopySignals.tap(listOf("Coller"), null))
+        assertFalse(CopySignals.tap(listOf("Partager"), "Share"))
+        assertFalse(CopySignals.tap(emptyList(), null))
     }
 
     @Test
@@ -32,6 +30,11 @@ class CopySignalsTest {
         assertFalse(CopySignals.notice("android.widget.Toast\$TN", listOf("Message envoyé")))
         // A menu that merely offers "Copier" is not a confirmation.
         assertFalse(CopySignals.notice("android.widget.PopupWindow", listOf("Copier", "Coller")))
+    }
+
+    @Test
+    fun `Turkish copied notice with dotless i`() {
+        assertTrue(CopySignals.notice("android.widget.Toast\$TN", listOf("Panoya kopyalandı")))
     }
 
     @Test
