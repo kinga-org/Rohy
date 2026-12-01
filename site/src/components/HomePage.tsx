@@ -44,7 +44,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         <section className="trust-band" aria-label={d.trustLabel}>
-          <ul className="trust">
+          <ul className="trust" data-reveal>
             {d.trust.map((item, i) => (
               <li key={item.title}>
                 <span className={`tile ${i % 2 === 0 ? "tile-soft" : "tile-sun"}`} aria-hidden="true">{item.mark}</span>
@@ -56,14 +56,14 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         <section id="features" className="features" aria-labelledby="features-title">
-          <div className="features-intro">
+          <div className="features-intro" data-reveal>
             <h2 id="features-title" className="features-title">{d.featuresTitle}</h2>
             <p className="lead lead-lg">{d.featuresLead}</p>
           </div>
 
           <div className="stack" style={{ gap: 16 }}>
             <div className="group-head"><h3>{d.toPhone.title}</h3><span className="badge badge-ok">{d.toPhone.badge}</span></div>
-            <article className="wide-feature">
+            <article className="wide-feature" data-reveal>
               <div className="stack" style={{ gap: 10 }}>
                 <h4>{d.toPhone.heading}</h4>
                 <p>{d.toPhone.text}</p>
@@ -74,9 +74,9 @@ export function HomePage({ lang }: { lang: Lang }) {
 
           <div className="stack" style={{ gap: 16 }}>
             <div className="group-head"><h3>{d.toComputer.title}</h3><span className="badge badge-soft">{d.toComputer.badge}</span></div>
-            <div className="gesture-grid">
+            <div className="gesture-grid" data-reveal-group>
               {d.toComputer.items.map((item, i) => (
-                <article key={item.title} className="gesture">
+                <article key={item.title} className="gesture" data-reveal>
                   <div className={`shot-stage ${i % 2 === 0 ? "shot-stage-sun" : "shot-stage-soft"}`}><Shot id={item.shot} alt={item.alt} /></div>
                   <div className="stack" style={{ gap: 6 }}>
                     <h4>{item.title}</h4>
@@ -87,12 +87,12 @@ export function HomePage({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <div className="upcoming">
+          <div className="upcoming" data-reveal>
             <h3>{d.upcomingTitle}</h3>
             <div className="upcoming-grid">
               {d.upcoming.map((item) => (
                 <article key={item.title} className="upcoming-item">
-                  {item.shot && <Shot id={item.shot} alt={item.alt} small />}
+                  {item.shot ? <Shot id={item.shot} alt={item.alt} small /> : <span className="code-tile" aria-hidden="true">123</span>}
                   <div className="stack" style={{ gap: 6 }}>
                     <div className="group-head"><h4>{item.title}</h4><span className="badge badge-sun">{item.badge}</span></div>
                     <p>{item.text}</p>
@@ -109,9 +109,9 @@ export function HomePage({ lang }: { lang: Lang }) {
               <h2 id="steps-title" className="section-title">{d.stepsTitle}</h2>
               <Link href={pathFor(lang, "guide")}>{d.guideLink}</Link>
             </div>
-            <ol className="steps">
+            <ol className="steps" data-reveal-group>
               {d.steps.map((step, i) => (
-                <li key={step}><span className="step-num" aria-hidden="true">{i + 1}</span><span>{step}</span></li>
+                <li key={step} data-reveal><span className="step-num" aria-hidden="true">{i + 1}</span><span>{step}</span></li>
               ))}
             </ol>
           </div>
@@ -123,12 +123,12 @@ export function HomePage({ lang }: { lang: Lang }) {
               <h2 id="download-title" className="section-title">{d.downloadTitle}</h2>
               <p className="lead">{d.downloadLead(version)}</p>
             </div>
-            <div className="grid-cards">
+            <div className="grid-cards" data-reveal-group>
               {PLATFORMS.map(({ id, tone }) => {
                 const p = d.platforms[id];
                 const file = LATEST.files[id];
                 return (
-                  <article key={id} className="platform">
+                  <article key={id} className="platform" data-reveal>
                     <span className={`tile tile-${tone}`}><PlatformIcon platform={id} /></span>
                     <div className="stack" style={{ gap: 4 }}>
                       <h3>{p.name}</h3>
@@ -145,7 +145,7 @@ export function HomePage({ lang }: { lang: Lang }) {
 
         <section className="section">
           <div className="wrap">
-            <div className="review-cta">
+            <div className="review-cta" data-reveal>
               <div className="stack" style={{ gap: 8, maxWidth: 620 }}>
                 <h2>{d.reviewTitle}</h2>
                 <p>{d.reviewLead}</p>

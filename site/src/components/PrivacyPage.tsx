@@ -31,7 +31,7 @@ export function PrivacyPage({ lang }: { lang: Lang }) {
           <p className="lead lead-lg" style={{ maxWidth: 720 }}>{d.lead}</p>
         </div>
 
-        <section aria-label={d.path.label} className="data-path">
+        <section aria-label={d.path.label} className="data-path" data-reveal>
           <div className="path-end"><strong>{d.path.phone}</strong><span>{d.path.phoneNote}</span></div>
           <div className="path-middle">
             <LockIcon />
@@ -42,18 +42,18 @@ export function PrivacyPage({ lang }: { lang: Lang }) {
           <div className="path-end"><strong>{d.path.computer}</strong><span>{d.path.computerNote}</span></div>
         </section>
 
-        <div className="pair-grid">
-          <section className="doc-card">
+        <div className="pair-grid" data-reveal-group>
+          <section className="doc-card" data-reveal>
             <h2 className="icon-title"><span className="icon-tile icon-ok"><CheckIcon /></span>{d.readsTitle}</h2>
             <ul className="doc-list">{d.reads.map((x) => <li key={x}>{x}</li>)}</ul>
           </section>
-          <section className="doc-card">
+          <section className="doc-card" data-reveal>
             <h2 className="icon-title"><span className="icon-tile icon-no"><CrossIcon /></span>{d.neverTitle}</h2>
             <ul className="doc-list">{d.never.map((x) => <li key={x}>{x}</li>)}</ul>
           </section>
         </div>
 
-        <section className="doc-card">
+        <section className="doc-card" data-reveal>
           <h2>{d.crypto.title}</h2>
           <p className="doc-text">{d.crypto.text}</p>
           <div className="files">{d.crypto.primitives.map((x) => <span key={x} className="primitive">{x}</span>)}</div>
@@ -62,24 +62,24 @@ export function PrivacyPage({ lang }: { lang: Lang }) {
           </p>
         </section>
 
-        <section className="doc-card">
+        <section className="doc-card" data-reveal>
           <h2>{d.accessibility.title}</h2>
           <p className="doc-text">{d.accessibility.text}</p>
           <ul className="doc-list">{d.accessibility.points.map((x) => <li key={x}>{x}</li>)}</ul>
         </section>
 
-        <div className="pair-grid">
-          <section className="doc-card">
+        <div className="pair-grid" data-reveal-group>
+          <section className="doc-card" data-reveal>
             <h2 className="h-small">{d.secrets.title}</h2>
             <p className="doc-text">{d.secrets.text}</p>
           </section>
-          <section className="doc-card doc-card-sun">
+          <section className="doc-card doc-card-sun" data-reveal>
             <h2 className="h-small">{d.limits.title}</h2>
             <p className="doc-text">{d.limits.text}</p>
           </section>
         </div>
 
-        <section className="doc-card">
+        <section className="doc-card" data-reveal>
           <h2 className="h-small">{d.site.title}</h2>
           <p className="doc-text">{d.site.text}</p>
         </section>

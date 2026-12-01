@@ -10,9 +10,17 @@ import { LangSwitch } from "./LangSwitch";
 export function Header({ lang, page }: { lang: Lang; page: Page }) {
   const d = t(lang).nav;
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const download = `${pathFor(lang, "home")}#download`;
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -30,6 +38,7 @@ export function Header({ lang, page }: { lang: Lang; page: Page }) {
   const close = () => setOpen(false);
 
   return (
+    <div className="header-bar" data-scrolled={scrolled}>
     <header className="header">
       <Link href={pathFor(lang, "home")} className="brand">
         <Logo />
@@ -71,5 +80,6 @@ export function Header({ lang, page }: { lang: Lang; page: Page }) {
         </nav>
       )}
     </header>
+    </div>
   );
 }

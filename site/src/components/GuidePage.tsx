@@ -21,13 +21,13 @@ export function GuidePage({ lang }: { lang: Lang }) {
             <p className="lead lead-lg">{d.lead}</p>
           </div>
 
-          <section id={android.id} className="doc-card">
+          <section id={android.id} className="doc-card" data-reveal>
             <h2>{android.title}</h2>
             <ol className="doc-list">{d.android.steps.map((x) => <li key={x}>{x}</li>)}</ol>
             <p className="callout callout-sun">{d.android.note}</p>
           </section>
 
-          <section id={computer.id} className="doc-card">
+          <section id={computer.id} className="doc-card" data-reveal>
             <h2>{computer.title}</h2>
             <div className="os-grid">
               {d.computer.map((c) => (
@@ -39,7 +39,7 @@ export function GuidePage({ lang }: { lang: Lang }) {
             </div>
           </section>
 
-          <section id={pair.id} className="doc-card">
+          <section id={pair.id} className="doc-card" data-reveal>
             <h2>{pair.title}</h2>
             <div className="pair-row">
               <div className="stack" style={{ gap: 14, flex: "1 1 300px" }}>
@@ -50,7 +50,7 @@ export function GuidePage({ lang }: { lang: Lang }) {
             </div>
           </section>
 
-          <section id={send.id} className="doc-card">
+          <section id={send.id} className="doc-card" data-reveal>
             <h2>{send.title}</h2>
             <p className="doc-text">{d.send.intro}</p>
             <ul className="doc-list">
@@ -58,7 +58,7 @@ export function GuidePage({ lang }: { lang: Lang }) {
             </ul>
           </section>
 
-          <section id={copy.id} className="doc-card">
+          <section id={copy.id} className="doc-card" data-reveal>
             <div className="release-head">
               <h2>{copy.title}</h2>
               <span className="badge badge-sun">{d.copy.badge}</span>
@@ -73,7 +73,7 @@ export function GuidePage({ lang }: { lang: Lang }) {
             </div>
           </section>
 
-          <section id="faq" className="faq" aria-labelledby="faq-title">
+          <section id="faq" className="faq" aria-labelledby="faq-title" data-reveal>
             <h2 id="faq-title">{d.faqTitle}</h2>
             {d.faq.map((x) => (
               <details key={x.q}>
