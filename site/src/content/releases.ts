@@ -89,7 +89,12 @@ export const RELEASES: Release[] = [
 ];
 
 /** Changes merged on main but not released yet. Empty it when they ship. */
-export const UPCOMING: Text[] = [];
+export const UPCOMING: Text[] = [
+  {
+    en: "Android: copy a text, it goes to the computer on its own (option; passwords never leave on their own).",
+    fr: "Android : copie un texte, il part tout seul vers l’ordinateur (option ; les mots de passe ne partent jamais seuls).",
+  },
+];
 
 export const LATEST = RELEASES[0];
 

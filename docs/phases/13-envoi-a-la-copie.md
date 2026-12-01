@@ -1,6 +1,6 @@
 # Phase 13 — Envoi dès la copie (Android)
 
-**Statut :** conception validée par le propriétaire (2026-12-01) ; maquette puis code à faire
+**Statut :** fonctionne sur le Samsung (2026-12-01) ; reste l'essai sur le Huawei et l'APK téléchargée
 
 ## Objectif
 Le texte copié sur Android arrive sur l'ordinateur sans geste en plus : on touche « Copier », c'est
@@ -62,3 +62,17 @@ d'activation, aide « Paramètre restreint », et la note des règles.
   pas), texte reçu du Mac (ne repart pas), batterie sur une journée.
 - Huawei P30 Pro (Android 10) : repérage par le bouton « Copier » seulement.
 - APK téléchargée depuis le site : parcours « paramètre restreint » de bout en bout.
+
+## Résultats (2026-12-01, Samsung S24 Ultra, Android 17, build de test « Rohy test »)
+- Copies dans plusieurs apps : repérées par le message « Copié » du système et envoyées (journal :
+  « Envoi automatique (79 / 102 / 2 148 caractères) »), environ 0,2 s, sans effet visible.
+- Mot de passe copié depuis un gestionnaire : pas envoyé. Texte reçu du Mac : pas renvoyé. Interrupteur
+  éteint : rien ne part. Écrans conformes à la maquette, en clair et en sombre (propriétaire).
+- « Ouvrir les réglages d'accessibilité » : Android refuse aux apps la page d'un seul service et ouvre la
+  liste Accessibilité ; One UI range Rohy dans « Applications installées ». La phrase sous le bouton
+  l'indique maintenant (app et maquette).
+- Relecture de la branche : seul le texte part (jamais une image ni un fichier), une erreur du service
+  ne peut plus arrêter la synchronisation, les notifications des autres apps ne déclenchent rien, un
+  seul « dernier texte synchronisé » sert d'anti-écho et d'anti-doublon dans les deux sens, rien n'est
+  lu hors connexion.
+- Builds de test : paquet `app.rohy.debug`, nom « Rohy test », installés à côté de la vraie app.
