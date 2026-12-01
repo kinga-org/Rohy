@@ -18,7 +18,7 @@ le détail de chaque session de travail est dans un journal daté (`AAAA-MM-JJ.m
 | [09 — Plusieurs ordinateurs par téléphone](../phases/09-plusieurs-ordinateurs.md) | À faire | Tout |
 | [10 — Poignée d'envoi](../phases/10-poignee-envoi.md) | Fonctionne (Samsung) | Essais sur le Huawei (Android 10) et en paysage |
 | [11 — Identité Lagon & Soleil, logo « La corde »](../phases/11-identite.md) | En cours (Android, Mac, Windows, Linux codés) | Essais réels sur chaque système, autres écrans Android |
-| [12 — Site vitrine `rohy.kingalabs.com`](../phases/12-site-vitrine.md) | En ligne ; Guide, Confidentialité et captures en PR | Envoi des fichiers dans R2 depuis le workflow de release |
+| [12 — Site vitrine `rohy.kingalabs.com`](../phases/12-site-vitrine.md) | En ligne ; Guide, Confidentialité et captures fusionnés (PR #32), à déployer | Envoi des fichiers dans R2 depuis le workflow de release |
 | [13 — Envoi dès la copie](../phases/13-envoi-a-la-copie.md) | Fonctionne (Samsung) | Essai sur le Huawei (Android 10) et parcours « paramètre restreint » avec l'APK du site |
 
 ## Releases
