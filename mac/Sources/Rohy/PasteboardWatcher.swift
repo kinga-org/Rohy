@@ -30,7 +30,20 @@ final class PasteboardWatcher {
         pasteboard.declareTypes(types, owner: nil)
         pasteboard.setString(clip.text, forType: .string)
         if clip.sensitive { pasteboard.setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType")) }
-        echoGuard.markWritten(changeCount: pasteboard.changeCount)
+        let written = pasteboard.changeCount
+        echoGuard.markWritten(changeCount: written)
+        if clip.sensitive { scheduleClear(writtenChangeCount: written) }
+    }
+
+    /// Clears a secret clip after a delay, unless the pasteboard changed since. The clear is not sent back.
+    private func scheduleClear(writtenChangeCount: Int) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + SensitiveClear.delay) { [weak self] in
+            guard let self,
+                  SensitiveClear.shouldClear(writtenChangeCount: writtenChangeCount, currentChangeCount: self.pasteboard.changeCount)
+            else { return }
+            self.pasteboard.clearContents()
+            self.echoGuard.markWritten(changeCount: self.pasteboard.changeCount)
+        }
     }
 
     private func poll() {
