@@ -1,7 +1,8 @@
 # Site vitrine de Rohy
 
-`rohy.kingalabs.com` : accueil avec les téléchargements, page « Nouveautés » (releases) et page
-« Avis » (formulaire + avis publiés). Anglais à `/`, français à `/fr/`.
+`rohy.kingalabs.com` : accueil (fonctionnalités avec captures, téléchargements), « Guide » (installer,
+associer, envoyer, FAQ), « Confidentialité », « Nouveautés » (releases) et « Avis » (formulaire + avis
+publiés). Anglais à `/`, français à `/fr/`.
 
 - **Pages** : Next.js 16 en export statique (`out/`). Textes dans `src/content/i18n.ts`, versions et
   notes dans `src/content/releases.ts`.
@@ -10,6 +11,9 @@
   - `POST /api/reviews` : nouvel avis, vérifié par Cloudflare Turnstile, enregistré « en attente » ;
   - `GET /download/<fichier>` : fichiers des releases, depuis le bucket R2 `rohy-downloads`
     (le dépôt GitHub est privé, ses releases ne sont pas téléchargeables par le public).
+- **Captures** : `public/screens/`, listées dans `src/content/screens.ts` (un test vérifie que chaque
+  fichier existe). Texte de démo seulement ; barre d'état et barre d'adresse retirées, nom du Mac et QR code
+  floutés. WebP (`cwebp -q 82`).
 - **Maquette** : canvas « Rohy — site vitrine » (https://claude.ai/artifact/DridFj4pX5YrDQvkvS5M9w).
 
 Tout tient dans l'offre gratuite de Cloudflare (Workers, D1, R2, Turnstile).
@@ -44,7 +48,9 @@ Contrôle complet (comme la CI) : `scripts/check-site.sh` depuis la racine du d�
 ## À chaque nouvelle version
 
 1. Ajouter la version en tête de `RELEASES` dans `src/content/releases.ts` (notes en anglais et en
-   français) et vider `UPCOMING` de ce qui est sorti.
+   français) et vider `UPCOMING` de ce qui est sorti. Retirer le badge « Prochaine version » / « Bientôt »
+   des fonctions sorties (`home.upcoming`, `guide.copy.badge` dans `src/content/i18n.ts`) et refaire
+   les captures dont l'écran a changé.
 2. `scripts/upload-release.sh vX.Y.Z`.
 3. `npm run deploy`.
 

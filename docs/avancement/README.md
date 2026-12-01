@@ -18,7 +18,7 @@ le détail de chaque session de travail est dans un journal daté (`AAAA-MM-JJ.m
 | [09 — Plusieurs ordinateurs par téléphone](../phases/09-plusieurs-ordinateurs.md) | À faire | Tout |
 | [10 — Poignée d'envoi](../phases/10-poignee-envoi.md) | Fonctionne (Samsung) | Essais sur le Huawei (Android 10) et en paysage |
 | [11 — Identité Lagon & Soleil, logo « La corde »](../phases/11-identite.md) | En cours (Android, Mac, Windows, Linux codés) | Essais réels sur chaque système, autres écrans Android |
-| [12 — Site vitrine `rohy.kingalabs.com`](../phases/12-site-vitrine.md) | En ligne | Envoi des fichiers dans R2 depuis le workflow de release |
+| [12 — Site vitrine `rohy.kingalabs.com`](../phases/12-site-vitrine.md) | En ligne ; Guide, Confidentialité et captures en PR | Envoi des fichiers dans R2 depuis le workflow de release |
 | [13 — Envoi dès la copie](../phases/13-envoi-a-la-copie.md) | Fonctionne (Samsung) | Essai sur le Huawei (Android 10) et parcours « paramètre restreint » avec l'APK du site |
 
 ## Releases
@@ -56,7 +56,7 @@ le détail de chaque session de travail est dans un journal daté (`AAAA-MM-JJ.m
 
 ## Journal
 
-- [2026-12-01](2026-12-01.md) — comparaison avec CrossPaste ; POC puis vraie fonction « Envoyer dès la copie » (phase 13), validée sur le Samsung.
+- [2026-12-01](2026-12-01.md) — comparaison avec CrossPaste ; POC puis vraie fonction « Envoyer dès la copie » (phase 13), validée sur le Samsung ; site enrichi (fonctionnalités et captures, Guide, Confidentialité).
 - [2026-11-27](2026-11-27.md) — tuile Ajouter / Retirer ; poignée : onglet qui glisse sans croix, déplaçable des deux côtés (barre droite) ; site vitrine en ligne (phase 12), domaine `kingalabs.com`.
 - [2026-11-24](2026-11-24.md) — envoi depuis un jeu : poignée d'envoi façon Samsung (phase 10) ; piste « verre » écartée, identité Lagon & Soleil avec le logo « La corde » codée sur Android, Mac, Windows et Linux (phase 11).
 - [2026-11-19](2026-11-19.md) — plantage du scan en release (R8) et plantage Android 10 corrigés, garde-fous R8, Animal Sniffer et Lint en CI ; app Mac native ; build Linux ; 0.1.2 à 0.1.4 publiées ; phase 07 terminée.

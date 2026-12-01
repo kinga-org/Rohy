@@ -10,6 +10,8 @@ export function pageMetadata(lang: Lang, page: Page): Metadata {
     home: { title: m.homeTitle, description: m.homeDescription },
     releases: { title: m.releasesTitle, description: m.releasesDescription },
     reviews: { title: m.reviewsTitle, description: m.reviewsDescription },
+    guide: { title: m.guideTitle, description: m.guideDescription },
+    privacy: { title: m.privacyTitle, description: m.privacyDescription },
   };
   const { title, description } = text[page];
   return {
