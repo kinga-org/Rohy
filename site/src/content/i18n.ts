@@ -95,8 +95,8 @@ const en = {
     privacyLink: "What Rohy reads, and what it never reads →",
     featuresTitle: "What Rohy can do",
     featuresLead: "What you copy on the computer lands on the phone by itself. The other way, Android asks for a gesture from you: Rohy gives you several, pick yours.",
-    clipLabel: "Video: a text selected on the phone is sent, then pasted on the Mac.",
-    clipCaption: "Chosen on the phone, pasted on the Mac a second later.",
+    clipLabel: "Video: a text is selected on the phone, then sent with “Send to computer”.",
+    clipCaption: "Select, “Send to computer”: it’s already in the Mac clipboard.",
     toPhone: {
       title: "From the computer to the phone",
       badge: "Automatic",
@@ -115,8 +115,8 @@ const en = {
     },
     upcomingTitle: "Coming soon",
     upcoming: [
-      { shot: "copyWatch" as ScreenId, badge: "Next version", title: "Send on copy", text: "Tap “Copy” and it’s sent. Off by default; passwords are never sent on their own.", alt: "The Rohy screen to turn on sending on copy." },
-      { shot: "concealed" as ScreenId, badge: "Coming soon", title: "Verification codes", text: "The code you copy on the phone reaches the computer, hidden, and is wiped after a minute.", alt: "A Mac notification from Rohy saying “Hidden content”." },
+      { shot: "copyWatch" as ScreenId | null, badge: "Next version", title: "Send on copy", text: "Tap “Copy” and it’s sent. Off by default; passwords are never sent on their own.", alt: "The Rohy screen to turn on sending on copy." },
+      { shot: null as ScreenId | null, badge: "Coming soon", title: "Verification codes", text: "The code you copy on the phone reaches the computer, hidden, and is wiped after a minute.", alt: "A Mac notification from Rohy saying “Hidden content”." },
     ],
     stepsTitle: "Ready in three steps",
     guideLink: "Step-by-step guide →",
@@ -361,8 +361,8 @@ const fr: Dict = {
     privacyLink: "Ce que Rohy lit, et ce qu’il ne lit jamais →",
     featuresTitle: "Ce que Rohy sait faire",
     featuresLead: "Ce que tu copies sur l’ordinateur arrive tout seul sur le téléphone. Dans l’autre sens, Android exige un geste de ta part : Rohy t’en propose plusieurs, choisis le tien.",
-    clipLabel: "Vidéo : un texte sélectionné sur le téléphone est envoyé, puis collé sur le Mac.",
-    clipCaption: "Choisi sur le téléphone, collé sur le Mac une seconde plus tard.",
+    clipLabel: "Vidéo : un texte est sélectionné sur le téléphone, puis envoyé avec « Envoyer à l’ordinateur ».",
+    clipCaption: "Sélectionne, « Envoyer à l’ordinateur » : c’est déjà dans le presse-papiers du Mac.",
     toPhone: {
       title: "De l’ordinateur au téléphone",
       badge: "Automatique",
@@ -381,8 +381,8 @@ const fr: Dict = {
     },
     upcomingTitle: "Bientôt",
     upcoming: [
-      { shot: "copyWatch" as ScreenId, badge: "Prochaine version", title: "Envoyer dès la copie", text: "Touche « Copier », c’est parti. Option éteinte par défaut ; les mots de passe ne partent jamais seuls.", alt: "L’écran de Rohy pour activer l’envoi dès la copie." },
-      { shot: "concealed" as ScreenId, badge: "Bientôt", title: "Codes de vérification", text: "Le code copié sur le téléphone arrive sur l’ordinateur, masqué, et s’efface au bout d’une minute.", alt: "Une notification de Rohy sur le Mac : « Contenu masqué »." },
+      { shot: "copyWatch" as ScreenId | null, badge: "Prochaine version", title: "Envoyer dès la copie", text: "Touche « Copier », c’est parti. Option éteinte par défaut ; les mots de passe ne partent jamais seuls.", alt: "L’écran de Rohy pour activer l’envoi dès la copie." },
+      { shot: null as ScreenId | null, badge: "Bientôt", title: "Codes de vérification", text: "Le code copié sur le téléphone arrive sur l’ordinateur, masqué, et s’efface au bout d’une minute.", alt: "Une notification de Rohy sur le Mac : « Contenu masqué »." },
     ],
     stepsTitle: "Prêt en trois gestes",
     guideLink: "Le guide pas à pas →",

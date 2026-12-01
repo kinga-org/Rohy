@@ -28,6 +28,8 @@ export function Clip({ label }: { label: string }) {
       className="clip"
       src={CLIP.video}
       poster={CLIP.poster}
+      width={CLIP.width}
+      height={CLIP.height}
       muted
       loop
       playsInline

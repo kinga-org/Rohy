@@ -99,7 +99,7 @@ export function HomePage({ lang }: { lang: Lang }) {
             <div className="upcoming-grid">
               {d.upcoming.map((item) => (
                 <article key={item.title} className="upcoming-item">
-                  <Shot id={item.shot} alt={item.alt} small />
+                  {item.shot && <Shot id={item.shot} alt={item.alt} small />}
                   <div className="stack" style={{ gap: 6 }}>
                     <div className="group-head"><h4>{item.title}</h4><span className="badge badge-sun">{item.badge}</span></div>
                     <p>{item.text}</p>
