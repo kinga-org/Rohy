@@ -102,7 +102,7 @@ const en = {
       badge: "Automatic",
       heading: "Copy on the computer, it’s already on the phone",
       text: "Cmd+C or Ctrl+C, and the text is in the phone’s clipboard. Nothing to tap, even with the phone in your pocket. Rohy sits quietly in the Mac menu bar, or next to the clock on Windows and Linux.",
-      alt: "The Rohy menu in the Mac menu bar, connected to the phone.",
+      alt: "The Rohy menu in the Mac menu bar: connected to the phone, with the list of paired phones.",
     },
     toComputer: {
       title: "From the phone to the computer",
@@ -201,6 +201,7 @@ const en = {
         "In the Android app, tap “Scan the QR code” and point it at the computer screen.",
       ],
       note: "The QR code holds the computer’s key: nobody else can slip in between the two.",
+      alt: "The “Pair a phone” window on the Mac, with its QR code (blurred here).",
     },
     send: {
       intro: "Android lets no app read the clipboard in the background. Pick the gesture that suits you:",
@@ -368,7 +369,7 @@ const fr: Dict = {
       badge: "Automatique",
       heading: "Copie sur l’ordinateur, c’est déjà sur le téléphone",
       text: "Cmd+C ou Ctrl+C, et le texte est dans le presse-papiers du téléphone. Rien à toucher, même téléphone en poche. Rohy vit discrètement dans la barre des menus du Mac, ou près de l’horloge sur Windows et Linux.",
-      alt: "Le menu de Rohy dans la barre des menus du Mac, connecté au téléphone.",
+      alt: "Le menu de Rohy dans la barre des menus du Mac : connecté au téléphone, avec la liste des téléphones associés.",
     },
     toComputer: {
       title: "Du téléphone à l’ordinateur",
@@ -467,6 +468,7 @@ const fr: Dict = {
         "Dans l’app Android, touche « Scanner le QR code » et vise l’écran de l’ordinateur.",
       ],
       note: "Le QR code contient la clé de l’ordinateur : personne d’autre ne peut se glisser entre les deux.",
+      alt: "La fenêtre « Associer un téléphone » du Mac, avec son QR code (flouté ici).",
     },
     send: {
       intro: "Android ne laisse aucune app lire le presse-papiers en arrière-plan. Choisis le geste qui te va :",

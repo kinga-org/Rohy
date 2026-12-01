@@ -3,7 +3,7 @@
  * Width and height are the file's own pixels, so the page keeps its layout while images load.
  */
 
-export type ScreenId = "macMenu" | "tile" | "handle" | "selection" | "copyWatch";
+export type ScreenId = "macMenu" | "macPair" | "tile" | "handle" | "selection" | "copyWatch";
 
 export interface Screen {
   file: string;
@@ -14,7 +14,8 @@ export interface Screen {
 }
 
 export const SCREENS: Record<ScreenId, Screen> = {
-  macMenu: { file: "/screens/mac-menu.webp", device: "mac", width: 1280, height: 800 },
+  macMenu: { file: "/screens/mac-menu.webp", device: "panel", width: 651, height: 826 },
+  macPair: { file: "/screens/mac-pair.webp", device: "panel", width: 1117, height: 620 },
   tile: { file: "/screens/tile.webp", device: "panel", width: 720, height: 477 },
   handle: { file: "/screens/handle.webp", device: "phone", width: 720, height: 1093 },
   selection: { file: "/screens/selection.webp", device: "phone", width: 720, height: 1213 },

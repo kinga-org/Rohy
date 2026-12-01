@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { pathFor, t, type Lang } from "@/content/i18n";
 import { Shell } from "./Shell";
+import { Shot } from "./Shot";
 
 export function GuidePage({ lang }: { lang: Lang }) {
   const d = t(lang).guide;
@@ -40,8 +41,13 @@ export function GuidePage({ lang }: { lang: Lang }) {
 
           <section id={pair.id} className="doc-card">
             <h2>{pair.title}</h2>
-            <ol className="doc-list">{d.pair.steps.map((x) => <li key={x}>{x}</li>)}</ol>
-            <p className="doc-note">{d.pair.note}</p>
+            <div className="pair-row">
+              <div className="stack" style={{ gap: 14, flex: "1 1 300px" }}>
+                <ol className="doc-list">{d.pair.steps.map((x) => <li key={x}>{x}</li>)}</ol>
+                <p className="doc-note">{d.pair.note}</p>
+              </div>
+              <div className="pair-shot"><Shot id="macPair" alt={d.pair.alt} /></div>
+            </div>
           </section>
 
           <section id={send.id} className="doc-card">
