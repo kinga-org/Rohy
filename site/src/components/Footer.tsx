@@ -9,6 +9,8 @@ export function Footer({ lang, page }: { lang: Lang; page: Page }) {
     <footer className="footer">
       <div className="footer-inner">
         <span className="footer-brand"><Logo size={24} />{d.footer.by}</span>
+        <Link href={pathFor(lang, "guide")}>{d.nav.guide}</Link>
+        <Link href={pathFor(lang, "privacy")}>{d.nav.privacy}</Link>
         <Link href={pathFor(lang, "releases")}>{d.nav.releases}</Link>
         <Link href={pathFor(lang, "reviews")}>{d.nav.reviews}</Link>
         <Link href={pathFor(other, page)} hrefLang={other} lang={other} aria-label={d.nav.otherLanguageLabel}>

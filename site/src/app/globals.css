@@ -106,13 +106,14 @@ img, svg { display: block; }
 .menu-panel .lang a[aria-current="true"], .menu-panel .lang a:hover { background: var(--surface); color: var(--primary); }
 .menu-lang { min-height: 56px; padding: 0 8px 0 16px; display: flex; align-items: center; justify-content: space-between; }
 .menu-lang > span { font-size: 15px; font-weight: 600; color: var(--muted); }
-@media (max-width: 640px) {
+/* Four links, the language switch and the button need about 820 px. */
+@media (max-width: 860px) {
   .lang-header { display: none; }
   .links { display: none; }
   .menu-button { display: inline-flex; }
   .cta { height: 40px; padding: 0 16px; font-size: 14px; }
 }
-@media (min-width: 641px) { .menu-panel { display: none; } }
+@media (min-width: 861px) { .menu-panel { display: none; } }
 
 /* Shared layout */
 .wrap { max-width: 1200px; margin: 0 auto; }

@@ -3,12 +3,17 @@
 export type Lang = "en" | "fr";
 export const LANGS: Lang[] = ["en", "fr"];
 
-export type Page = "home" | "releases" | "reviews";
+export type Page = "home" | "releases" | "reviews" | "guide" | "privacy";
 
 /** Path of a page in a language, with the trailing slash the static export uses. */
 export function pathFor(lang: Lang, page: Page): string {
   const base = lang === "en" ? "/" : "/fr/";
   return page === "home" ? base : `${base}${page}/`;
+}
+
+/** The features section of the home page, reachable from every page. */
+export function featuresPath(lang: Lang): string {
+  return `${pathFor(lang, "home")}#features`;
 }
 
 const en = {
@@ -20,11 +25,18 @@ const en = {
     releasesDescription: "What changes in each version of Rohy, and the files to download.",
     reviewsTitle: "Reviews of Rohy",
     reviewsDescription: "Tell us what works and what doesn’t. Reviews are published after they are read.",
+    guideTitle: "Rohy guide: install, pair, send",
+    guideDescription: "Install Rohy on Android, Mac, Windows or Linux, pair your phone with a QR code, choose how to send, and fix common problems.",
+    privacyTitle: "Rohy and your privacy",
+    privacyDescription: "What Rohy reads and never reads, how your text travels over your Wi-Fi, end-to-end encrypted, and why it asks for accessibility.",
     notFoundTitle: "Page not found",
   },
   nav: {
     label: "Main",
     download: "Download",
+    features: "Features",
+    guide: "Guide",
+    privacy: "Privacy",
     releases: "What’s new",
     reviews: "Reviews",
     menu: "Menu",
@@ -150,11 +162,18 @@ const fr: Dict = {
     releasesDescription: "Ce qui change à chaque version de Rohy, et les fichiers à télécharger.",
     reviewsTitle: "Avis sur Rohy",
     reviewsDescription: "Dis-nous ce qui marche et ce qui coince. Les avis sont publiés après relecture.",
+    guideTitle: "Guide de Rohy : installer, associer, envoyer",
+    guideDescription: "Installer Rohy sur Android, Mac, Windows ou Linux, associer le téléphone avec un QR code, choisir comment envoyer, et régler les soucis courants.",
+    privacyTitle: "Rohy et ta vie privée",
+    privacyDescription: "Ce que Rohy lit et ne lit jamais, le chemin d’un texte sur ton Wi-Fi, chiffré de bout en bout, et pourquoi il demande l’accessibilité.",
     notFoundTitle: "Page introuvable",
   },
   nav: {
     label: "Principale",
     download: "Télécharger",
+    features: "Fonctionnalités",
+    guide: "Guide",
+    privacy: "Confidentialité",
     releases: "Nouveautés",
     reviews: "Avis",
     menu: "Menu",

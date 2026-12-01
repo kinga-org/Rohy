@@ -5,7 +5,7 @@ import { SITE_URL } from "./metadata";
 
 export const dynamic = "force-static";
 
-const PAGES: Page[] = ["home", "releases", "reviews"];
+const PAGES: Page[] = ["home", "releases", "reviews", "guide", "privacy"];
 
 /** Every page in both languages, each pointing at its translation. */
 export default function sitemap(): MetadataRoute.Sitemap {
