@@ -13,7 +13,7 @@ mod ui;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use iced::widget::image;
 use iced::{Element, Subscription, Task, window};
@@ -22,7 +22,7 @@ use rohy_core::pairing::PairingPayload;
 use rohy_core::trusted::{FileStore, Registry};
 use tray_icon::menu::MenuEvent;
 
-use crate::clipboard::ClipboardLogic;
+use crate::clipboard::{ClipboardLogic, SensitiveExpiry};
 use crate::service::{Command, Service, ServiceEvent};
 use crate::settings::Appearance;
 use crate::state::{Effect, Model, ServerStatus};
@@ -50,6 +50,7 @@ struct App {
     service: Service,
     clipboard_logic: Arc<Mutex<ClipboardLogic>>,
     writer: Option<arboard::Clipboard>,
+    expiry: SensitiveExpiry,
     tray: Option<platform::Tray>,
     tray_error: Option<String>,
     windows: HashMap<window::Id, View>,
@@ -97,6 +98,7 @@ fn boot() -> (App, Task<Message>) {
         service,
         clipboard_logic,
         writer: None,
+        expiry: SensitiveExpiry::default(),
         tray: None,
         tray_error: None,
         windows: HashMap::new(),
@@ -151,6 +153,18 @@ impl App {
                 Err(error) => self.tray_error = Some(error),
             }
         }
+        let now = Instant::now();
+        if self.expiry.expired(now)
+            && self
+                .expiry
+                .due(now, platform::current_clipboard_text().as_deref())
+        {
+            self.clipboard_logic
+                .lock()
+                .expect("clipboard logic lock")
+                .mark_written("");
+            platform::write_clipboard(&mut self.writer, "", false);
+        }
         let mut tasks = Vec::new();
         while let Ok(event) = MenuEvent::receiver().try_recv() {
             let Some(tray) = &self.tray else { continue };
@@ -183,12 +197,16 @@ impl App {
                 ServiceEvent::Server(event) => {
                     let trusted = self.registry.store.lock().expect("store lock").all();
                     match self.model.apply(event, trusted, state::now()) {
-                        Effect::WriteClipboard(text) => {
+                        Effect::WriteClipboard { text, sensitive } => {
                             self.clipboard_logic
                                 .lock()
                                 .expect("clipboard logic lock")
                                 .mark_written(&text);
-                            platform::write_clipboard(&mut self.writer, &text);
+                            if platform::write_clipboard(&mut self.writer, &text, sensitive)
+                                && sensitive
+                            {
+                                self.expiry.written(&text, Instant::now());
+                            }
                         }
                         Effect::PairingDone => {
                             self.qr = None;

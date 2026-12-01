@@ -55,7 +55,10 @@ pub struct DeviceRow {
 pub enum Effect {
     None,
     /// Write this text to the computer clipboard.
-    WriteClipboard(String),
+    WriteClipboard {
+        text: String,
+        sensitive: bool,
+    },
     /// A phone just paired: close the pairing window.
     PairingDone,
 }
@@ -72,7 +75,10 @@ impl Model {
             }
             Event::Received { clip, device } => {
                 activity(format!("Texte reçu de {}", device.name));
-                Effect::WriteClipboard(clip.text)
+                Effect::WriteClipboard {
+                    text: clip.text,
+                    sensitive: clip.sensitive,
+                }
             }
             Event::ConnectionsChanged(devices) => {
                 self.connected = devices;
@@ -244,7 +250,13 @@ mod tests {
             vec![galaxy],
             130,
         );
-        assert_eq!(effect, Effect::WriteClipboard("bonjour".into()));
+        assert_eq!(
+            effect,
+            Effect::WriteClipboard {
+                text: "bonjour".into(),
+                sensitive: false
+            }
+        );
         assert_eq!(
             model.last_event.as_ref().map(|a| a.text.as_str()),
             Some("Texte reçu de Galaxy")
