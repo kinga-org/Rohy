@@ -3,4 +3,6 @@
     <string name="app_name">Rohy</string>
     <string name="share_target">Ordinateur (Rohy)</string>
     <string name="tile_label">Envoyer à l\'ordinateur</string>
+    <string name="copy_watch_label">Rohy : envoyer dès la copie</string>
+    <string name="copy_watch_description">Quand tu touches « Copier », Rohy envoie le texte copié à ton ordinateur. Rohy ne lit ni ne garde rien d\'autre. Les mots de passe ne partent jamais seuls.</string>
 </resources>
