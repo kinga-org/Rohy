@@ -31,6 +31,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Test builds install next to the released app (different package, debug key).
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
             isMinifyEnabled = true

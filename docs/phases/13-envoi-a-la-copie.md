@@ -53,7 +53,7 @@ d'activation, aide « Paramètre restreint », et la note des règles.
 - Images et fichiers copiés : texte seulement, comme le reste de Rohy.
 
 ## Laissé au développeur
-- Liste exacte des mots « Copier » / « Copié » et identifiants de vues reconnus (tests unitaires).
+- Liste exacte des mots « Copier » / « Copié » reconnus (tests unitaires). Pas d'identifiants de vues : le service ne lit pas le contenu des fenêtres (`canRetrieveWindowContent="false"`).
 - Délais (lecture 150 ms après le signal, abandon du focus après 400 ms, fenêtre anti-écho).
 - Découpage du code entre le service, les règles pures testables et l'écran.
 
