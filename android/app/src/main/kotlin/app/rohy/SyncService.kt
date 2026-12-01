@@ -122,6 +122,8 @@ class SyncService : Service() {
             }
             ACTION_SEND -> {
                 if (text.isNullOrEmpty()) return
+                // Every send (tile, handle, share, menu, on copy) is now on both sides: no automatic resend.
+                ClipEcho.lastSyncedHash = text.hashCode()
                 val clip = Clip(text = text)
                 // The session queues the clip until it is authenticated.
                 mutableActivity.value = Activity(System.currentTimeMillis(), sent = true)
@@ -131,6 +133,7 @@ class SyncService : Service() {
                 }
             }
             ACTION_HANDLE -> main.post { refreshHandle() }
+            ACTION_NOTE -> text?.let(::log)
             ACTION_STOP -> {
                 disconnect()
                 publish(SyncStatus.Stopped)
@@ -235,6 +238,7 @@ class SyncService : Service() {
                 putBoolean(key, true)
             }
         }
+        ClipEcho.lastSyncedHash = clip.text.hashCode()
         getSystemService(ClipboardManager::class.java).setPrimaryClip(data)
     }
 
@@ -303,6 +307,7 @@ class SyncService : Service() {
         private const val ACTION_SEND = "app.rohy.SEND"
         private const val ACTION_PAIR = "app.rohy.PAIR"
         private const val ACTION_HANDLE = "app.rohy.HANDLE"
+        private const val ACTION_NOTE = "app.rohy.NOTE"
         private const val EXTRA_TEXT = "text"
         private const val EXTRA_URI = "uri"
         private const val EXTRA_REASON = "reason"
@@ -321,6 +326,9 @@ class SyncService : Service() {
         fun forget(context: Context) = launch(context, ACTION_FORGET)
         fun send(context: Context, text: String) = launch(context, ACTION_SEND) { putExtra(EXTRA_TEXT, text) }
         fun pair(context: Context, uri: String) = launch(context, ACTION_PAIR) { putExtra(EXTRA_URI, uri) }
+
+        /** Adds a line to the connection journal (used by send-on-copy). */
+        fun note(context: Context, message: String) = launch(context, ACTION_NOTE) { putExtra(EXTRA_TEXT, message) }
 
         /** After the edge handle settings changed in the app. */
         fun refreshHandle(context: Context) = launch(context, ACTION_HANDLE)

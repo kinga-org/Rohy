@@ -82,7 +82,7 @@ private fun Logo(size: Dp) {
 
 /** Scrolling page on the ground color, below the status bar. */
 @Composable
-private fun Page(content: @Composable ColumnScope.() -> Unit) {
+internal fun Page(content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxSize().background(rohyColors.ground).windowInsetsPadding(WindowInsets.safeDrawing)
             .verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
@@ -104,7 +104,7 @@ private fun AppBar(actions: @Composable RowScope.() -> Unit = {}) {
 }
 
 @Composable
-private fun BackBar(title: String, onBack: () -> Unit) {
+internal fun BackBar(title: String, onBack: () -> Unit) {
     Row(Modifier.fillMaxWidth().height(48.dp).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack, modifier = Modifier.padding(start = 0.dp)) {
             Icon(RohyIcons.Back, contentDescription = "Retour", tint = rohyColors.ink)
@@ -114,7 +114,7 @@ private fun BackBar(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+internal fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(rohyColors.surface),
         content = content,
@@ -127,25 +127,25 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun Divider() {
+internal fun Divider() {
     Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(rohyColors.divider))
 }
 
 @Composable
-private fun IconTile(icon: ImageVector, background: Color, tint: Color, size: Dp = 44.dp, radius: Dp = 16.dp, iconSize: Dp = 20.dp) {
+internal fun IconTile(icon: ImageVector, background: Color, tint: Color, size: Dp = 44.dp, radius: Dp = 16.dp, iconSize: Dp = 20.dp) {
     Box(Modifier.size(size).clip(RoundedCornerShape(radius)).background(background), contentAlignment = Alignment.Center) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(iconSize))
     }
 }
 
 @Composable
-private fun Dot(color: Color, hollow: Boolean = false, size: Dp = 8.dp) {
+internal fun Dot(color: Color, hollow: Boolean = false, size: Dp = 8.dp) {
     val modifier = Modifier.size(size).clip(CircleShape)
     Box(if (hollow) modifier.border(1.5.dp, color, CircleShape) else modifier.background(color))
 }
 
 @Composable
-private fun PrimaryButton(text: String, icon: ImageVector, onClick: () -> Unit, enabled: Boolean = true) {
+internal fun PrimaryButton(text: String, icon: ImageVector?, onClick: () -> Unit, enabled: Boolean = true) {
     val c = rohyColors
     Button(
         onClick = onClick, enabled = enabled,
@@ -156,8 +156,8 @@ private fun PrimaryButton(text: String, icon: ImageVector, onClick: () -> Unit, 
             disabledContainerColor = c.disabled, disabledContentColor = c.disabledText,
         ),
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
-        Text(text, style = RohyText.button, modifier = Modifier.padding(start = 10.dp))
+        if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+        Text(text, style = RohyText.button, modifier = Modifier.padding(start = if (icon != null) 10.dp else 0.dp))
     }
 }
 
@@ -267,6 +267,8 @@ fun HomeScreen(
     onRemoveTile: () -> Unit,
     handleEnabled: Boolean,
     onToggleHandle: (Boolean) -> Unit,
+    copySend: CopySendState,
+    onToggleCopySend: (Boolean) -> Unit,
     onOpenReliability: () -> Unit,
     onOpenJournal: () -> Unit,
     onForget: () -> Unit,
@@ -294,7 +296,7 @@ fun HomeScreen(
                 style = RohyText.small, color = c.muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
             )
         }
-        if (connected) Shortcuts(tileAdded, onAddTile, onRemoveTile, handleEnabled, onToggleHandle)
+        if (connected) Shortcuts(tileAdded, onAddTile, onRemoveTile, handleEnabled, onToggleHandle, copySend, onToggleCopySend)
         ReliabilityRow(content.reliability, onOpenReliability)
         ComputerCard(content.computer, content.pairedDetail, onForget)
     }
@@ -427,17 +429,36 @@ private fun Shortcuts(
     onRemoveTile: () -> Unit,
     handleEnabled: Boolean,
     onToggleHandle: (Boolean) -> Unit,
+    copySend: CopySendState,
+    onToggleCopySend: (Boolean) -> Unit,
 ) {
     val c = rohyColors
     @Composable
-    fun item(index: Int) = Modifier.fillMaxWidth().clip(groupShape(index, 4)).background(c.surface)
+    fun item(index: Int) = Modifier.fillMaxWidth().clip(groupShape(index, 5)).background(c.surface)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle("Envoyer plus vite")
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            // Interrupted shows an unchecked switch: touching the row turns it on again and reopens the activation.
+            val copyOn = copySend == CopySendState.On
+            ShortcutRow(
+                RohyIcons.Copy, "Envoyer dès la copie", copySend.detail(),
+                tile = c.primary to c.onPrimary,
+                detailColor = when (copySend) {
+                    CopySendState.On -> c.successText
+                    CopySendState.Interrupted -> c.warningText
+                    CopySendState.Off -> c.muted
+                },
+                modifier = item(0).toggleable(value = copyOn, role = Role.Switch, onValueChange = onToggleCopySend),
+            ) {
+                Switch(
+                    checked = copyOn, onCheckedChange = null,
+                    colors = SwitchDefaults.colors(checkedTrackColor = c.primary, checkedThumbColor = c.onPrimary),
+                )
+            }
             // The whole row toggles, so TalkBack reads one switch with its label.
             ShortcutRow(
                 RohyIcons.Send, "Poignée d'envoi", "Glisse la barre vers le centre. Appui long pour la déplacer.",
-                modifier = item(0).toggleable(value = handleEnabled, role = Role.Switch, onValueChange = onToggleHandle),
+                modifier = item(1).toggleable(value = handleEnabled, role = Role.Switch, onValueChange = onToggleHandle),
             ) {
                 Switch(
                     checked = handleEnabled, onCheckedChange = null,
@@ -446,7 +467,7 @@ private fun Shortcuts(
             }
             ShortcutRow(
                 RohyIcons.Tile, "Tuile des réglages rapides", TileRules.detail(tileAdded),
-                tile = c.sunSoft to c.onSunSoft, modifier = item(1),
+                tile = c.sunSoft to c.onSunSoft, modifier = item(2),
             ) {
                 // Follows the panel: "Retirer" (neutral) once the tile is there, "Ajouter" otherwise.
                 if (tileAdded) {
@@ -455,10 +476,10 @@ private fun Shortcuts(
                     PillButton(TileRules.button(false), onAddTile, filled = false)
                 }
             }
-            ShortcutRow(RohyIcons.TextSelect, "Menu de sélection", "Sélectionne un texte, puis « Envoyer à l'ordinateur ».", modifier = item(2))
+            ShortcutRow(RohyIcons.TextSelect, "Menu de sélection", "Sélectionne un texte, puis « Envoyer à l'ordinateur ».", modifier = item(3))
             ShortcutRow(
                 RohyIcons.Share, "Partager", "Depuis n'importe quelle app : Partager, puis Rohy.",
-                tile = c.sunSoft to c.onSunSoft, modifier = item(3),
+                tile = c.sunSoft to c.onSunSoft, modifier = item(4),
             )
         }
     }
@@ -470,6 +491,7 @@ private fun ShortcutRow(
     title: String,
     detail: String,
     tile: Pair<Color, Color>? = null,
+    detailColor: Color? = null,
     modifier: Modifier = Modifier,
     trailing: @Composable () -> Unit = {},
 ) {
@@ -478,7 +500,8 @@ private fun ShortcutRow(
         IconTile(icon, tile?.first ?: c.accentSoft, tile?.second ?: c.onAccentSoft)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = RohyText.rowTitle, color = c.ink)
-            Text(detail, style = RohyText.small, color = c.muted)
+            // A colored detail is a status (on, interrupted): it gets the stronger weight, as on the board.
+            Text(detail, style = if (detailColor != null && detailColor != c.muted) RohyText.smallStrong else RohyText.small, color = detailColor ?: c.muted)
         }
         trailing()
     }
@@ -552,7 +575,7 @@ fun HandlePermissionScreen(onAllow: () -> Unit, onLater: () -> Unit) {
         Card {
             Guarantee(RohyIcons.Computer, "Elle n'apparaît que quand ton téléphone est connecté à l'ordinateur.")
             Divider()
-            Guarantee(RohyIcons.Shield, "Rohy ne lit le presse-papiers que quand tu touches « Envoyer ».")
+            Guarantee(RohyIcons.Shield, "La poignée ne lit le presse-papiers que quand tu touches « Envoyer ».")
             Divider()
             Guarantee(RohyIcons.Close, "Désactive-la quand tu veux avec l'interrupteur de l'accueil.")
         }
@@ -599,7 +622,7 @@ private fun HandlePreview() {
 }
 
 @Composable
-private fun Guarantee(icon: ImageVector, text: String) {
+internal fun Guarantee(icon: ImageVector, text: String) {
     val c = rohyColors
     Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Icon(icon, contentDescription = null, tint = c.accentText, modifier = Modifier.size(20.dp))

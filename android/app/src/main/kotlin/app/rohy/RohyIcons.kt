@@ -48,6 +48,10 @@ object RohyIcons {
     val Refresh = icon("refresh") { poly(false, 23f, 4f, 23f, 10f, 17f, 10f); path("M20.5 15a9 9 0 1 1-2.1-9.4L23 10") }
     val Sent = icon("sent") { line(12f, 19f, 12f, 5f); poly(false, 5f, 12f, 12f, 5f, 19f, 12f) }
     val Received = icon("received") { line(12f, 5f, 12f, 19f); poly(false, 19f, 12f, 12f, 19f, 5f, 12f) }
+    val Copy = icon("copy") { rect(9f, 9f, 12f, 12f, 2f); path("M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1") }
+    val Eye = icon("eye") { path("M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"); circle(12f, 12f, 3f) }
+    val Lock = icon("lock") { rect(3f, 11f, 18f, 11f, 2f); path("M7 11V7a5 5 0 0 1 10 0v4") }
+    val Power = icon("power") { path("M18.36 6.64a9 9 0 1 1-12.73 0"); line(12f, 2f, 12f, 12f) }
 
     /** SVG path data of each shape, so every icon reads like its board source. */
     class Shapes {
