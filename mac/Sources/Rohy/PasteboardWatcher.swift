@@ -37,7 +37,7 @@ final class PasteboardWatcher {
 
     /// Clears a secret clip after a delay, unless the pasteboard changed since. The clear is not sent back.
     private func scheduleClear(writtenChangeCount: Int) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + SensitiveClear.delay) { [weak self] in
+        DispatchQueue.main.asyncAfter(wallDeadline: .now() + SensitiveClear.delay) { [weak self] in
             guard let self,
                   SensitiveClear.shouldClear(writtenChangeCount: writtenChangeCount, currentChangeCount: self.pasteboard.changeCount)
             else { return }
