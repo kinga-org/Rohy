@@ -17,6 +17,9 @@ La phase 13 repère déjà « Copier le code » de Messages, mais Messages marqu
   chiffres, des espaces et des tirets, 12 caractères au plus.
 - Tout autre texte marqué secret (mots de passe…) ne part toujours jamais seul. Par un geste volontaire
   (tuile, poignée, partage), il part comme avant.
+- Rohy ne peut pas distinguer un code d'un PIN de même forme (Android dit seulement « secret ») : un PIN
+  de 4 à 8 chiffres copié depuis un gestionnaire part donc aussi, puis s'efface après 60 s. Choix A du
+  propriétaire (2026-12-01) ; le bloquer empêcherait aussi les codes.
 - Un code non marqué secret (chiffres copiés à la main) part comme un texte normal (règle inchangée).
 - Toujours rien si l'interrupteur est éteint, hors connexion, ou si c'est le dernier texte synchronisé.
 - Journal : « Code de vérification envoyé » (jamais le code).

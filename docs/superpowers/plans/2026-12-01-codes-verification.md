@@ -22,7 +22,7 @@ les effacent après 60 s si rien n'a changé.
 - Vérifs : Android `source ../scripts/env.sh && ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease` (depuis `android/`) ; Mac `scripts/check-mac.sh` ou `swift test` dans `mac/` ; bureau `cargo test` et `cargo clippy` dans `desktop/` (voir `scripts/` à la racine).
 
 ## Points d'attention pour la revue
-1. Un mot de passe fait de chiffres seulement (ex. un PIN de 6 chiffres marqué secret) partira comme un code : à confirmer par le propriétaire avant le code.
+1. Un mot de passe fait de chiffres seulement (ex. un PIN de 6 chiffres marqué secret) partira comme un code et sera effacé après 60 s : choix A du propriétaire (2026-12-01), sinon les codes ne partiraient plus.
 2. L'utilisateur recopie autre chose sur l'ordinateur avant 60 s : rien n'est effacé (tâches 2 et 3).
 3. Deux codes reçus à la suite : l'effacement du premier ne doit pas effacer le second (tâches 2 et 3).
 4. Tuile, poignée, partage : inchangés (texte envoyé non secret comme avant).
