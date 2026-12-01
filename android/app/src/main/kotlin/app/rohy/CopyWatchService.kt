@@ -160,8 +160,17 @@ class CopyWatchService : AccessibilityService() {
                 sensitive = read.sensitive,
                 enabled = Storage(context).copySendEnabled,
                 connected = SyncService.status.value.isConnected,
-                lastSyncedHash = ClipEcho.lastSyncedHash,
+                lastSyncedHash = CopySendRules.syncedHashFor(
+                    lastSyncedHash = ClipEcho.lastSyncedHash,
+                    codeHash = ClipEcho.codeHash,
+                    sentAtMillis = ClipEcho.codeSentAtMillis,
+                    nowMillis = System.currentTimeMillis(),
+                ),
             )
+            if (decision == CopyDecision.SendCode) {
+                ClipEcho.codeHash = read.text.hashCode()
+                ClipEcho.codeSentAtMillis = System.currentTimeMillis()
+            }
             if (decision == CopyDecision.Send || decision == CopyDecision.SendCode) {
                 runCatching { SyncService.send(context, read.text, sensitive = decision == CopyDecision.SendCode) }
                     .onFailure { Log.d(TAG, "send failed: ${it.javaClass.simpleName}") }

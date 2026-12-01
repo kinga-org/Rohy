@@ -107,6 +107,40 @@ class CopySendRulesTest {
     }
 
     @Test
+    fun `looksLike follows the spec shape on the untrimmed text`() {
+        for (t in listOf("12 34 56", "123-45-678", "12345 678", " 482913")) {
+            assertTrue(t, VerificationCode.looksLike(t))
+        }
+        for (t in listOf("482913\n", "\u0664\u0668\u0662\u0669\u0661\u0663")) {
+            assertFalse(t, VerificationCode.looksLike(t))
+        }
+    }
+
+    @Test
+    fun `a sent code goes stale after 60 seconds`() {
+        assertFalse(CopySendRules.isStale(sentAtMillis = 1_000, nowMillis = 1_000 + 59_999))
+        assertTrue(CopySendRules.isStale(sentAtMillis = 1_000, nowMillis = 1_000 + 60_000))
+    }
+
+    @Test
+    fun `the code's synced hash is forgotten once stale`() {
+        val code = "482913".hashCode()
+        // Fresh: the code is still on the computer, a re-copy is AlreadySynced.
+        assertEquals(code, CopySendRules.syncedHashFor(code, code, sentAtMillis = 0, nowMillis = 59_999))
+        // Stale: the computer cleared it, a re-copy is sent again.
+        assertNull(CopySendRules.syncedHashFor(code, code, sentAtMillis = 0, nowMillis = 60_000))
+        // Something else crossed since: keep it.
+        val other = "bonjour".hashCode()
+        assertEquals(other, CopySendRules.syncedHashFor(other, code, sentAtMillis = 0, nowMillis = 60_000))
+        // No code sent yet.
+        assertEquals(other, CopySendRules.syncedHashFor(other, null, sentAtMillis = null, nowMillis = 60_000))
+        assertEquals(
+            CopyDecision.SendCode,
+            decide(text = "482913", sensitive = true, lastSyncedHash = CopySendRules.syncedHashFor(code, code, 0, 60_000)),
+        )
+    }
+
+    @Test
     fun `code journal line never contains the code`() {
         assertEquals("Code de vérification envoyé", CopySendRules.journalLine(CopyDecision.SendCode, 6))
     }
