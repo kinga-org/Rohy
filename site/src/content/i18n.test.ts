@@ -64,6 +64,31 @@ describe("privacy", () => {
     expect(DICTS.en.privacy.limits.text).toContain("audited");
     expect(DICTS.fr.privacy.limits.text).toContain("audité");
   });
+
+  it("does not present hidden secrets on the computer as released", () => {
+    expect(DICTS.en.privacy.secrets.text).toContain("Coming soon");
+    expect(DICTS.fr.privacy.secrets.text).toContain("Bientôt");
+    expect(DICTS.en.privacy.secrets.text).toContain("like any other text");
+    expect(DICTS.fr.privacy.secrets.text).toContain("comme n’importe quel texte");
+  });
+
+  it("does not claim Android stops the accessibility service from seeing events", () => {
+    const all = JSON.stringify([DICTS.en.privacy, DICTS.fr.privacy]);
+    expect(all).not.toContain("Android stops it");
+    expect(all).not.toContain("Android l’empêche");
+  });
+
+  it("lists everything the review form stores", () => {
+    expect(DICTS.en.privacy.site.text).toContain("IP address");
+    expect(DICTS.fr.privacy.site.text).toContain("adresse IP");
+  });
+});
+
+describe("guide", () => {
+  it("covers the macOS 15 Gatekeeper route", () => {
+    expect(DICTS.en.guide.computer[0].text).toContain("Open Anyway");
+    expect(DICTS.fr.guide.computer[0].text).toContain("Ouvrir quand même");
+  });
 });
 
 describe("formatDate", () => {

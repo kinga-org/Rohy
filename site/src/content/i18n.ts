@@ -30,7 +30,7 @@ const en = {
     guideTitle: "Rohy guide: install, pair, send",
     guideDescription: "Install Rohy on Android, Mac, Windows or Linux, pair your phone with a QR code, choose how to send, and fix common problems.",
     privacyTitle: "Rohy and your privacy",
-    privacyDescription: "What Rohy reads and never reads, how your text travels over your Wi-Fi, end-to-end encrypted, and why it asks for accessibility.",
+    privacyDescription: "What Rohy reads, sends and keeps, how your text travels over your Wi-Fi, end-to-end encrypted, and why it asks for accessibility.",
     notFoundTitle: "Page not found",
   },
   nav: {
@@ -92,7 +92,7 @@ const en = {
       { mark: "QR", title: "No account", text: "Pair with a QR code, that’s all." },
       { mark: "0 €", title: "Free and open source", text: "Open code, no ads, no trackers." },
     ],
-    privacyLink: "What Rohy reads, and what it never reads →",
+    privacyLink: "What Rohy reads, sends and keeps →",
     featuresTitle: "What Rohy can do",
     featuresLead: "What you copy on the computer lands on the phone by itself. The other way, Android asks for a gesture from you: Rohy gives you several, pick yours.",
     toPhone: {
@@ -106,9 +106,9 @@ const en = {
       title: "From the phone to the computer",
       badge: "One gesture, your choice",
       items: [
-        { shot: "tile" as ScreenId, title: "Quick Settings tile", text: "Copy, swipe down from the top, tap “Send to computer”.", alt: "Android Quick Settings with the Rohy “Send to computer” tile." },
+        { shot: "tile" as ScreenId, title: "Quick Settings tile", text: "Copy, swipe down from the top, tap the Rohy “Send” tile.", alt: "Android Quick Settings with the Rohy “Send” tile." },
         { shot: "handle" as ScreenId, title: "Handle on the edge", text: "Swipe the small handle: the text goes, even from a full-screen game.", alt: "The Rohy handle pulled out on the edge of the screen." },
-        { shot: "selection" as ScreenId, title: "Selection and Share", text: "Select a text, then “Send to computer”. Or Share → Rohy.", alt: "The text selection menu with “Send to computer”." },
+        { shot: "selection" as ScreenId, title: "Selection and Share", text: "Select a text, then “Send to computer”. Or Share → “Computer (Rohy)”.", alt: "The text selection menu with “Send to computer”." },
       ],
     },
     upcomingTitle: "Coming soon",
@@ -188,7 +188,7 @@ const en = {
       note: "Had version 0.1.x? Uninstall it first, then pair again. This is the last time.",
     },
     computer: [
-      { title: "Mac", text: "Open the .zip, drag Rohy into Applications. The first time: right-click Rohy → Open → Open. Rohy lives in the menu bar." },
+      { title: "Mac", text: "Open the .zip, drag Rohy into Applications. The first time, macOS blocks it: open System Settings → Privacy & Security, then “Open Anyway” (on macOS 14, right-click Rohy → Open also works). Rohy lives in the menu bar." },
       { title: "Windows", text: "Extract the .zip, run Rohy.exe. If SmartScreen shows up: “More info” → “Run anyway”. Rohy lives next to the clock." },
       { title: "Linux", text: "Extract the archive, run Rohy/rohy. On GNOME, the icon needs the “AppIndicator” extension (already there on Ubuntu)." },
     ],
@@ -204,10 +204,10 @@ const en = {
     send: {
       intro: "Android lets no app read the clipboard in the background. Pick the gesture that suits you:",
       items: [
-        { label: "“Send to computer” tile:", text: "in the app, “Quick Settings tile” → “Add”. After copying, swipe down from the top and tap it." },
+        { label: "“Send” tile:", text: "in the app, “Quick Settings tile” → “Add”. After copying, swipe down from the top and tap it." },
         { label: "Send handle:", text: "in the app, turn on “Send handle”. After copying, swipe it towards the middle. Long-press to move it." },
         { label: "Selection:", text: "select a text, then “Send to computer” in the menu (⋮ if hidden)." },
-        { label: "Share:", text: "from any app, Share → Rohy." },
+        { label: "Share:", text: "from any app, Share → “Computer (Rohy)”." },
       ],
     },
     copy: {
@@ -242,9 +242,9 @@ const en = {
       "On the computer: the text you copy, to send it to the paired phone.",
       "With “Send on copy”: the text you just copied, right after “Copy”.",
     ],
-    neverTitle: "What Rohy never reads",
+    neverTitle: "What Rohy never sends or keeps",
     never: [
-      "The content of your screens, your messages or your apps.",
+      "Anything from your screens, messages or apps: the accessibility service only looks for “Copy”, and keeps nothing.",
       "Your images and files: Rohy only sends text.",
       "Your passwords when sending automatically: a text marked secret is never sent on its own.",
       "No history: Rohy doesn’t keep a list of what goes across.",
@@ -261,14 +261,14 @@ const en = {
       title: "Why Rohy asks for accessibility",
       text: "Only for “Send on copy”, an option that is off by default. Android tells no app when you copy; without root, an accessibility service is the only way to know.",
       points: [
-        "It reacts to the system’s “Copied” message and to a tap on a “Copy” button. Nothing else.",
-        "It is declared without access to window content: Android stops it from reading what is on screen.",
+        "Android hands it short events from every app: the label of a tapped button, a pop-up message, a notification. Rohy only checks whether they say “Copy” or “Copied”, and keeps none of them.",
+        "It is declared without access to window content: it cannot read the layout or the text of your screens.",
         "Turn it off whenever you like, in the app or in Android settings.",
       ],
     },
-    secrets: { title: "Secrets on the computer", text: "A text marked secret arrives hidden: on the Mac, kept out of clipboard managers’ history, with a “Hidden content” notification. Coming soon: wiped after a minute." },
+    secrets: { title: "Secrets on the computer", text: "Today, a text you send with a gesture (tile, handle, Share) reaches the computer like any other text, even a password. Coming soon: texts marked secret arrive hidden, kept out of clipboard managers’ history, and are wiped after a minute." },
     limits: { title: "The limits, honestly", text: "The protocol has not been audited yet. Keys are fixed: someone who stole a device’s key could read what they had recorded before. To remove a phone, forget it from the computer." },
-    site: { title: "And this site?", text: "No trackers, no ads, no analytics. The review form keeps your first name (optional), your rating and your text; the anti-robot check is done by Cloudflare Turnstile." },
+    site: { title: "And this site?", text: "No trackers, no ads, no analytics. The review form keeps your first name (optional), your rating, your devices, the page language, your text and the date. The anti-robot check is done by Cloudflare Turnstile, which receives your IP address." },
   },
   footer: {
     by: "Rohy, by Kinga",
@@ -295,7 +295,7 @@ const fr: Dict = {
     guideTitle: "Guide de Rohy : installer, associer, envoyer",
     guideDescription: "Installer Rohy sur Android, Mac, Windows ou Linux, associer le téléphone avec un QR code, choisir comment envoyer, et régler les soucis courants.",
     privacyTitle: "Rohy et ta vie privée",
-    privacyDescription: "Ce que Rohy lit et ne lit jamais, le chemin d’un texte sur ton Wi-Fi, chiffré de bout en bout, et pourquoi il demande l’accessibilité.",
+    privacyDescription: "Ce que Rohy lit, envoie et garde, le chemin d’un texte sur ton Wi-Fi, chiffré de bout en bout, et pourquoi il demande l’accessibilité.",
     notFoundTitle: "Page introuvable",
   },
   nav: {
@@ -357,7 +357,7 @@ const fr: Dict = {
       { mark: "QR", title: "Sans compte", text: "On associe avec un QR code, c’est tout." },
       { mark: "0 €", title: "Gratuit et libre", text: "Code ouvert, pas de pub, pas de traceur." },
     ],
-    privacyLink: "Ce que Rohy lit, et ce qu’il ne lit jamais →",
+    privacyLink: "Ce que Rohy lit, envoie et garde →",
     featuresTitle: "Ce que Rohy sait faire",
     featuresLead: "Ce que tu copies sur l’ordinateur arrive tout seul sur le téléphone. Dans l’autre sens, Android exige un geste de ta part : Rohy t’en propose plusieurs, choisis le tien.",
     toPhone: {
@@ -371,9 +371,9 @@ const fr: Dict = {
       title: "Du téléphone à l’ordinateur",
       badge: "Un geste, au choix",
       items: [
-        { shot: "tile" as ScreenId, title: "Tuile des réglages rapides", text: "Copie, glisse depuis le haut, touche « Envoyer à l’ordinateur ».", alt: "Les réglages rapides d’Android avec la tuile « Envoyer à l’ordinateur » de Rohy." },
+        { shot: "tile" as ScreenId, title: "Tuile des réglages rapides", text: "Copie, glisse depuis le haut, touche la tuile « Envoyer » de Rohy.", alt: "Les réglages rapides d’Android avec la tuile « Envoyer » de Rohy." },
         { shot: "handle" as ScreenId, title: "Poignée sur le bord", text: "Fais glisser la petite poignée : ça part, même depuis un jeu en plein écran.", alt: "La poignée de Rohy ouverte sur le bord de l’écran." },
-        { shot: "selection" as ScreenId, title: "Sélection et partage", text: "Sélectionne un texte, puis « Envoyer à l’ordinateur ». Ou Partager → Rohy.", alt: "Le menu de sélection de texte avec « Envoyer à l’ordinateur »." },
+        { shot: "selection" as ScreenId, title: "Sélection et partage", text: "Sélectionne un texte, puis « Envoyer à l’ordinateur ». Ou Partager → « Ordinateur (Rohy) ».", alt: "Le menu de sélection de texte avec « Envoyer à l’ordinateur »." },
       ],
     },
     upcomingTitle: "Bientôt",
@@ -453,7 +453,7 @@ const fr: Dict = {
       note: "Tu avais une version 0.1.x ? Désinstalle-la d’abord, puis associe à nouveau. C’est la dernière fois.",
     },
     computer: [
-      { title: "Mac", text: "Ouvre le .zip, glisse Rohy dans Applications. La première fois : clic droit sur Rohy → Ouvrir → Ouvrir. Rohy vit dans la barre des menus." },
+      { title: "Mac", text: "Ouvre le .zip, glisse Rohy dans Applications. La première fois, macOS le bloque : ouvre Réglages Système → Confidentialité et sécurité, puis « Ouvrir quand même » (sur macOS 14, clic droit sur Rohy → Ouvrir marche aussi). Rohy vit dans la barre des menus." },
       { title: "Windows", text: "Extrais le .zip, lance Rohy.exe. Si SmartScreen s’affiche : « Informations complémentaires » → « Exécuter quand même ». Rohy vit près de l’horloge." },
       { title: "Linux", text: "Extrais l’archive, lance Rohy/rohy. Sous GNOME, l’icône demande l’extension « AppIndicator » (déjà là sur Ubuntu)." },
     ],
@@ -469,10 +469,10 @@ const fr: Dict = {
     send: {
       intro: "Android ne laisse aucune app lire le presse-papiers en arrière-plan. Choisis le geste qui te va :",
       items: [
-        { label: "Tuile « Envoyer à l’ordinateur » :", text: "dans l’app, « Tuile des réglages rapides » → « Ajouter ». Après avoir copié, glisse depuis le haut et touche-la." },
+        { label: "Tuile « Envoyer » :", text: "dans l’app, « Tuile des réglages rapides » → « Ajouter ». Après avoir copié, glisse depuis le haut et touche-la." },
         { label: "Poignée d’envoi :", text: "dans l’app, active « Poignée d’envoi ». Après avoir copié, fais-la glisser vers le centre. Appui long pour la déplacer." },
         { label: "Sélection :", text: "sélectionne un texte, puis « Envoyer à l’ordinateur » dans le menu (⋮ si caché)." },
-        { label: "Partager :", text: "depuis n’importe quelle app, Partager → Rohy." },
+        { label: "Partager :", text: "depuis n’importe quelle app, Partager → « Ordinateur (Rohy) »." },
       ],
     },
     copy: {
@@ -507,9 +507,9 @@ const fr: Dict = {
       "Sur l’ordinateur : le texte que tu copies, pour l’envoyer au téléphone associé.",
       "Avec « Envoyer dès la copie » : le texte que tu viens de copier, juste après « Copier ».",
     ],
-    neverTitle: "Ce que Rohy ne lit jamais",
+    neverTitle: "Ce que Rohy n’envoie ni ne garde jamais",
     never: [
-      "Le contenu de tes écrans, de tes messages ou de tes apps.",
+      "Rien de tes écrans, de tes messages ou de tes apps : le service d’accessibilité ne cherche que « Copier », et ne garde rien.",
       "Tes images et tes fichiers : Rohy n’envoie que du texte.",
       "Tes mots de passe en envoi automatique : un texte marqué secret ne part jamais seul.",
       "Pas d’historique : Rohy ne garde pas la liste de ce qui passe.",
@@ -526,14 +526,14 @@ const fr: Dict = {
       title: "Pourquoi Rohy demande l’accessibilité",
       text: "Seulement pour « Envoyer dès la copie », une option éteinte par défaut. Android ne prévient aucune app quand tu copies ; sans root, le service d’accessibilité est le seul moyen de le savoir.",
       points: [
-        "Il réagit au message « Copié » du système et à l’appui sur un bouton « Copier ». Rien d’autre.",
-        "Il est déclaré sans accès au contenu des fenêtres : Android l’empêche de lire ce qui est affiché.",
+        "Android lui transmet de courts événements de toutes les apps : le nom d’un bouton touché, un message bref, une notification. Rohy vérifie seulement s’ils disent « Copier » ou « Copié », et n’en garde aucun.",
+        "Il est déclaré sans accès au contenu des fenêtres : il ne peut pas lire la mise en page ni le texte de tes écrans.",
         "Tu l’éteins quand tu veux, dans l’app ou dans les réglages d’Android.",
       ],
     },
-    secrets: { title: "Les secrets sur l’ordinateur", text: "Un texte marqué secret arrive masqué : sur Mac, hors de l’historique des gestionnaires de presse-papiers, avec la notification « Contenu masqué ». Bientôt : effacé au bout d’une minute." },
+    secrets: { title: "Les secrets sur l’ordinateur", text: "Aujourd’hui, un texte envoyé par un geste (tuile, poignée, partage) arrive sur l’ordinateur comme n’importe quel texte, même un mot de passe. Bientôt : les textes marqués secrets arriveront masqués, hors de l’historique des gestionnaires de presse-papiers, et s’effaceront au bout d’une minute." },
     limits: { title: "Les limites, franchement", text: "Le protocole n’a pas encore été audité. Les clés sont fixes : si quelqu’un volait la clé d’un appareil, il pourrait lire ce qu’il aurait enregistré avant. Pour retirer un téléphone, oublie-le depuis l’ordinateur." },
-    site: { title: "Et ce site ?", text: "Aucun traceur, aucune publicité, aucune statistique. Le formulaire d’avis garde ton prénom (facultatif), ta note et ton texte ; la vérification anti-robot est faite par Cloudflare Turnstile." },
+    site: { title: "Et ce site ?", text: "Aucun traceur, aucune publicité, aucune statistique. Le formulaire d’avis garde ton prénom (facultatif), ta note, tes appareils, la langue de la page, ton texte et la date. La vérification anti-robot est faite par Cloudflare Turnstile, qui reçoit ton adresse IP." },
   },
   footer: {
     by: "Rohy, par Kinga",
