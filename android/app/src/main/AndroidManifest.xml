@@ -88,6 +88,10 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name=".NotificationHiddenReceiver"
+            android:exported="false" />
+
         <service
             android:name=".SyncService"
             android:exported="false"
