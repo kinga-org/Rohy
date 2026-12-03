@@ -47,6 +47,9 @@ class CopyWatchService : AccessibilityService() {
                 if (CopySignals.tap(event.text, event.contentDescription)) CopySignals.Kind.CopyTap else null
             // A real notification (a chat message saying "copied") is not a copy; toasts carry no Notification.
             AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED if event.parcelableData is Notification -> null
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED if CopySignals.systemOverlay(
+                pkg, event.className, event.text, event.contentChangeTypes, Build.VERSION.SDK_INT,
+            ) -> CopySignals.Kind.CopiedNotice
             else -> if (CopySignals.notice(event.className, event.text)) CopySignals.Kind.CopiedNotice else null
         } ?: return
         val now = SystemClock.uptimeMillis()

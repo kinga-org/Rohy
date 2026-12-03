@@ -39,6 +39,22 @@ object CopySignals {
         return labels.any { label -> copiedPatterns.any { it.containsMatchIn(label) } }
     }
 
+    /**
+     * The Android 13+ clipboard overlay as some phones report it (Pixel, Android 14): a new System UI
+     * window whose only text is a preview of what was copied, with neither "ClipboardOverlay" in its
+     * class name nor a "Copied" word. Other System UI windows (shade, lock screen) carry several texts
+     * or arrive as a content change. The preview text itself is never kept or logged.
+     */
+    fun systemOverlay(pkg: String, className: CharSequence?, texts: List<CharSequence?>, contentChangeTypes: Int, sdk: Int): Boolean =
+        sdk >= 33 &&
+            pkg == SYSTEM_UI &&
+            className?.toString() == "android.widget.FrameLayout" &&
+            contentChangeTypes == 0 &&
+            texts.size == 1 &&
+            !texts[0].isNullOrBlank()
+
+    private const val SYSTEM_UI = "com.android.systemui"
+
     /** Whole words for Latin scripts ("copie" must not match "copier"), plain substring otherwise. */
     private val copiedPatterns = copiedWords.map { word ->
         if (word.all { it in 'a'..'z' }) Regex("(^|[^a-z])$word([^a-z]|$)") else Regex(Regex.escape(word))

@@ -23,14 +23,15 @@ le détail de chaque session de travail est dans un journal daté (`AAAA-MM-JJ.m
 
 ## Releases
 
-- Dernière publiée : **0.3.0** (Android, macOS, Windows, Linux), le 2026-12-03 (tag poussé ; le
-  propriétaire publie le brouillon). Contenu : envoi dès la copie (option, phase 13) ; notification
+- Dernière publiée : **0.3.1**, le 2026-12-03 : correctif, l'envoi dès la copie marche sur les Pixel
+  (Android 14).
+- Avant : **0.3.0** (Android, macOS, Windows, Linux), le 2026-12-03. Contenu : envoi dès la copie (option, phase 13) ; notification
   Android qu'on peut glisser pour la masquer (elle ne revient plus à chaque envoi) ; codes de
   vérification copiés envoyés seuls à l'ordinateur et effacés au bout d'une minute (phase 05).
 - Avant : **0.2.0**, le 2026-11-27. Premier APK signé avec la vraie clé du propriétaire (secrets GitHub
   `ROHY_KEY*`) : passer de la 0.1.x demande de désinstaller puis de réassocier, une seule fois.
-- Testé sur téléphone : Samsung S24 Ultra (Android 16), Huawei P30 Pro (Android 10). Non testés :
-  Android 11 à 15 et 17, `Rohy.exe` sur Windows. Bureau : l'app Linux fonctionne sur le portable du
+- Testé sur téléphone : Samsung S24 Ultra (Android 16), Huawei P30 Pro (Android 10), Pixel 4a 5G (Android 14). Non testés :
+  Android 11 à 13, 15 et 17, `Rohy.exe` sur Windows. Bureau : l'app Linux fonctionne sur le portable du
   propriétaire.
 
 ## Backlog (docs/features)
