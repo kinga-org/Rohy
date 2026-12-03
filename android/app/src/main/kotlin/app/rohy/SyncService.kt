@@ -272,14 +272,9 @@ class SyncService : Service() {
     }
 
     private fun createChannel() {
-        // Minimal importance: no status bar icon, folded at the bottom of the shade.
-        // An existing channel's importance cannot be lowered by the app, hence a new id.
-        val manager = getSystemService(NotificationManager::class.java)
-        manager.deleteNotificationChannel(OLD_CHANNEL_ID)
-        val channel = NotificationChannel(CHANNEL_ID, "Synchronisation", NotificationManager.IMPORTANCE_MIN)
+        val channel = NotificationChannel(CHANNEL_ID, "Synchronisation", NotificationManager.IMPORTANCE_LOW)
         channel.description = "Connexion à l'ordinateur"
-        channel.setShowBadge(false)
-        manager.createNotificationChannel(channel)
+        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
     private fun notification(status: SyncStatus): Notification {
@@ -304,8 +299,7 @@ class SyncService : Service() {
 
     companion object {
         private const val TAG = "Rohy"
-        private const val CHANNEL_ID = "sync_quiet"
-        private const val OLD_CHANNEL_ID = "sync"
+        private const val CHANNEL_ID = "sync"
         private const val NOTIFICATION_ID = 1
         private const val ACTION_START = "app.rohy.START"
         private const val ACTION_STOP = "app.rohy.STOP"
