@@ -28,6 +28,17 @@ const files = (v: string, { linux = true, testSignature = false } = {}): Release
 
 export const RELEASES: Release[] = [
   {
+    version: "0.3.1",
+    date: "2026-12-03",
+    files: files("0.3.1"),
+    notes: [
+      {
+        en: "Android: send on copy now works on Pixel phones.",
+        fr: "Android : l’envoi dès la copie marche maintenant sur les Pixel.",
+      },
+    ],
+  },
+  {
     version: "0.3.0",
     date: "2026-12-03",
     files: files("0.3.0"),
@@ -108,12 +119,7 @@ export const RELEASES: Release[] = [
 ];
 
 /** Changes merged on main but not released yet. Empty it when they ship. */
-export const UPCOMING: Text[] = [
-  {
-    en: "Android: send on copy now works on Pixel phones.",
-    fr: "Android : l’envoi dès la copie marche maintenant sur les Pixel.",
-  },
-];
+export const UPCOMING: Text[] = [];
 
 export const LATEST = RELEASES[0];
 
