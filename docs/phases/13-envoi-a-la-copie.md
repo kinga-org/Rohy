@@ -90,4 +90,19 @@ d'activation, aide « Paramètre restreint », et la note des règles.
   envoyées.
 - Limite : chaque fabricant affiche autre chose. Piste suivante : autorisation `READ_CLIPBOARD` donnée
   une fois par ADB (sans root), puis un test « Copie ce texte » à l'activation.
+- Rohy 0.3.1 (version publiée, APK du site) essayé par le propriétaire sur le Pixel : marche très bien.
+
+## Autres signes essayés (2026-12-03), aucun retenu
+- Nom de la fenêtre : `dumpsys window` (ADB) appelle la vignette du Pixel `ClipboardOverlay`, mais
+  l'accessibilité la donne sans titre et sans nom interne (`viewIdResourceName`) : rien de fiable à lire
+  depuis Rohy.
+- Samsung S24 Ultra (Android 17, One UI 9) : pas de vignette `ClipboardOverlay`, seulement sa bulle
+  `Toast` « Copié », déjà reconnue ; le menu de sélection est un `PopupWindow`.
+- Avec le droit de lire le contenu des fenêtres (`canRetrieveWindowContent`), Chrome signale l'appui sur
+  « Copier » (3 sur 3 dans le build de test). Pas retenu pour l'instant : avertissement plus fort à
+  l'activation, examen Google Play, Chrome peut-être plus lent.
+- Barre de sélection (Copier, Coller…) + relecture du presse-papiers quand elle se ferme : écartée par le
+  propriétaire, un jeu ou une app qui dessine son propre bouton copier n'en a pas.
+- Autorisation `READ_CLIPBOARD` par ADB : écartée, trop technique pour les utilisateurs.
+- Pour les boutons copier maison, restent la tuile, la poignée et le partage.
 

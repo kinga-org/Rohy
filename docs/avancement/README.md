@@ -16,7 +16,7 @@ le détail de chaque session de travail est dans un journal daté (`AAAA-MM-JJ.m
 | [07 — Cœur Rust et serveur pour le bureau](../phases/07-coeur-rust.md) | Terminée | — |
 | [08 — App de bureau Windows et Linux (iced)](../phases/08-app-bureau-iced.md) | En cours | Installateurs (`.msi`, `.deb` / AppImage), essai sur un vrai Windows (Linux essayé : fonctionne) |
 | [09 — Plusieurs ordinateurs par téléphone](../phases/09-plusieurs-ordinateurs.md) | À faire | Tout |
-| [10 — Poignée d'envoi](../phases/10-poignee-envoi.md) | Fonctionne (Samsung) | Essais sur le Huawei (Android 10) et en paysage |
+| [10 — Poignée d'envoi](../phases/10-poignee-envoi.md) | Fonctionne (Samsung, Pixel) | Essais sur le Huawei (Android 10) et en paysage |
 | [11 — Identité Lagon & Soleil, logo « La corde »](../phases/11-identite.md) | En cours (Android, Mac, Windows, Linux codés) | Essais réels sur chaque système, autres écrans Android |
 | [12 — Site vitrine `rohy.kingalabs.com`](../phases/12-site-vitrine.md) | En ligne ; Guide, Confidentialité et captures en ligne (PR #32, déployé le 2026-12-01) | Envoi des fichiers dans R2 depuis le workflow de release |
 | [13 — Envoi dès la copie](../phases/13-envoi-a-la-copie.md) | Fonctionne (Samsung) | Essai sur le Huawei (Android 10) et parcours « paramètre restreint » avec l'APK du site |
@@ -30,8 +30,8 @@ le détail de chaque session de travail est dans un journal daté (`AAAA-MM-JJ.m
   vérification copiés envoyés seuls à l'ordinateur et effacés au bout d'une minute (phase 05).
 - Avant : **0.2.0**, le 2026-11-27. Premier APK signé avec la vraie clé du propriétaire (secrets GitHub
   `ROHY_KEY*`) : passer de la 0.1.x demande de désinstaller puis de réassocier, une seule fois.
-- Testé sur téléphone : Samsung S24 Ultra (Android 16), Huawei P30 Pro (Android 10), Pixel 4a 5G (Android 14). Non testés :
-  Android 11 à 13, 15 et 17, `Rohy.exe` sur Windows. Bureau : l'app Linux fonctionne sur le portable du
+- Testé sur téléphone : Samsung S24 Ultra (Android 17), Huawei P30 Pro (Android 10), Pixel 4a 5G (Android 14). Non testés :
+  Android 11 à 13, 15 et 16, `Rohy.exe` sur Windows. Bureau : l'app Linux fonctionne sur le portable du
   propriétaire.
 
 ## Backlog (docs/features)
