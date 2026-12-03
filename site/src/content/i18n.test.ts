@@ -42,9 +42,11 @@ describe("dictionaries", () => {
 });
 
 describe("home features", () => {
-  it("mark what is not released yet", () => {
-    expect(DICTS.en.home.upcoming.map((u) => u.badge)).toEqual(["Next version", "Coming soon"]);
-    expect(DICTS.fr.home.upcoming.map((u) => u.badge)).toEqual(["Prochaine version", "Bientôt"]);
+  it("present send on copy and verification codes as released in 0.3.0", () => {
+    expect(DICTS.en.home.upcomingTitle).toBe("New in 0.3.0");
+    expect(DICTS.fr.home.upcomingTitle).toBe("Nouveau dans la 0.3.0");
+    expect(DICTS.en.home.upcoming.map((u) => u.badge)).toEqual(["New", "New"]);
+    expect(DICTS.fr.home.upcoming.map((u) => u.badge)).toEqual(["Nouveau", "Nouveau"]);
   });
 });
 
@@ -65,9 +67,9 @@ describe("privacy", () => {
     expect(DICTS.fr.privacy.limits.text).toContain("audité");
   });
 
-  it("does not present hidden secrets on the computer as released", () => {
-    expect(DICTS.en.privacy.secrets.text).toContain("Coming soon");
-    expect(DICTS.fr.privacy.secrets.text).toContain("Bientôt");
+  it("says only verification codes sent on copy arrive hidden", () => {
+    expect(DICTS.en.privacy.secrets.text).toContain("Verification codes sent on copy arrive hidden");
+    expect(DICTS.fr.privacy.secrets.text).toContain("Les codes de vérification envoyés dès la copie arrivent masqués");
     expect(DICTS.en.privacy.secrets.text).toContain("like any other text");
     expect(DICTS.fr.privacy.secrets.text).toContain("comme n’importe quel texte");
   });

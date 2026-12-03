@@ -232,7 +232,7 @@ html { scroll-padding-top: 88px; }
 .shot-small { width: 88px; max-height: 140px; padding: 4px; border-radius: 16px; align-self: center; }
 .shot-panel.shot-small { width: 120px; max-height: none; padding: 0; border-radius: 12px; }
 .shot-small img { border-radius: 12px; }
-.upcoming { border: 2px dashed var(--field-line); border-radius: 32px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.upcoming { border: 2px solid var(--field-line); border-radius: 32px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 .upcoming h3 { font-size: 22px; font-weight: 800; }
 .upcoming-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; }
 .upcoming-item { background: var(--surface); border-radius: 24px; padding: 20px; display: flex; gap: 18px; align-items: center; }
