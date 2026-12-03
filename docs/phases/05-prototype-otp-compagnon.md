@@ -1,6 +1,6 @@
 # Phase 05 — Codes de vérification vers l'ordinateur
 
-**Statut :** étape 1 conçue et validée par le propriétaire (2026-12-01) ; étape 2 (zéro geste) plus tard
+**Statut :** étape 1 faite et essayée sur le Samsung (2026-12-03) ; étape 2 (zéro geste) plus tard
 
 ## Objectif
 Ne plus jamais recopier un code de vérification chiffre par chiffre : le code copié sur le téléphone
@@ -41,6 +41,19 @@ La phase 13 repère déjà « Copier le code » de Messages, mais Messages marqu
 - Lire le code dans la notification du SMS sans rien toucher (étape 2).
 - Codes avec des lettres (ex. « 4F7K-92QX ») : non reconnus comme codes, donc bloqués s'ils sont
   marqués secrets (la tuile reste possible).
+
+## Résultats de l'étape 1 (Samsung S24 Ultra, Android 17, build de test, Mac)
+- Codes copiés dans Google Authenticator : 4 sur 4 arrivés sur le Mac en environ 0,2 s (journal :
+  « Code de vérification envoyé », jamais le code). Authenticator marque ses copies secrètes : elles
+  passent par la règle des codes.
+- Effacé du Mac au bout d'une minute ; une copie faite sur le Mac avant la minute n'est pas effacée ;
+  un mot de passe avec des lettres ne part pas (propriétaire, 2026-12-03).
+- Windows et Linux : construits et testés par la CI (exclusion de l'historique, effacement), pas encore
+  essayés sur une vraie machine.
+- Relecture de la branche : forme du code alignée sur la règle, un code recopié après son effacement
+  repart, effacement Mac sur l'horloge murale (veille), effacement Linux sans texte vide écrit.
+- Vu en passant : une mise à jour de l'app (adb ou APK) éteint le service « Envoyer dès la copie » ;
+  à afficher sur l'accueil (piste pour la phase 13).
 
 ## Étape 2 — Zéro geste (plus tard, POC)
 Le service d'accessibilité voit les notifications : un POC dira si Android 15+ y masque le code. Si oui,

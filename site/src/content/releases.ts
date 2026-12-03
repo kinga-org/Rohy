@@ -94,6 +94,14 @@ export const UPCOMING: Text[] = [
     en: "Android: copy a text, it goes to the computer on its own (option; passwords never leave on their own).",
     fr: "Android : copie un texte, il part tout seul vers l’ordinateur (option ; les mots de passe ne partent jamais seuls).",
   },
+  {
+    en: "Verification codes you copy reach the computer on their own and are cleared after a minute.",
+    fr: "Les codes de vérification copiés arrivent seuls sur l’ordinateur et s’effacent au bout d’une minute.",
+  },
+  {
+    en: "Android: swipe Rohy’s notification away and it stays hidden.",
+    fr: "Android : glisse la notification de Rohy, elle ne revient plus.",
+  },
 ];
 
 export const LATEST = RELEASES[0];
