@@ -11,7 +11,7 @@ le détail de chaque session de travail est dans un journal daté (`AAAA-MM-JJ.m
 | [02 — Appairage et chiffrement](../phases/02-appairage-chiffrement.md) | Terminée | — |
 | [03 — Texte Mac → Android](../phases/03-mac-vers-android.md) | Fonctionne (Samsung, Huawei) | Tenue de l'écriture en arrière-plan sur la durée (phase 06) |
 | [04 — Texte Android → Mac](../phases/04-android-vers-mac.md) | Fonctionne | Mesurer la latence de la tuile |
-| [05 — Prototype OTP via appareil compagnon](../phases/05-prototype-otp-compagnon.md) | À faire | Tout |
+| [05 — Codes de vérification vers l'ordinateur](../phases/05-prototype-otp-compagnon.md) | Étape 1 faite (Samsung + Mac) | Essai sur un vrai Windows ; étape 2 (lire le code dans la notification, POC) |
 | [06 — Fiabilité et accueil Samsung](../phases/06-fiabilite-samsung.md) | En cours | Test d'endurance de 24 h |
 | [07 — Cœur Rust et serveur pour le bureau](../phases/07-coeur-rust.md) | Terminée | — |
 | [08 — App de bureau Windows et Linux (iced)](../phases/08-app-bureau-iced.md) | En cours | Installateurs (`.msi`, `.deb` / AppImage), essai sur un vrai Windows (Linux essayé : fonctionne) |
@@ -28,7 +28,8 @@ le détail de chaque session de travail est dans un journal daté (`AAAA-MM-JJ.m
   puis de réassocier, une seule fois. Contenu : identité Lagon & Soleil, poignée d'envoi déplaçable,
   bouton Ajouter / Retirer de la tuile, boutons « Ouvrir » Samsung/Huawei.
 - Dans `main`, pas encore publié : envoi dès la copie (option, phase 13) ; notification Android qu'on
-  peut glisser pour la masquer (elle ne revient plus à chaque envoi).
+  peut glisser pour la masquer (elle ne revient plus à chaque envoi) ; codes de vérification copiés
+  envoyés seuls à l'ordinateur et effacés au bout d'une minute (phase 05).
 - Testé sur téléphone : Samsung S24 Ultra (Android 16), Huawei P30 Pro (Android 10). Non testés :
   Android 11 à 15 et 17, `Rohy.exe` sur Windows. Bureau : l'app Linux fonctionne sur le portable du
   propriétaire.

@@ -105,6 +105,16 @@ AAD   = "rohy/v1" (ASCII)
 - Android : un texte reçu avec `sensitive: true` est écrit avec `ClipDescription.EXTRA_IS_SENSITIVE`.
 - Android, envoi automatique à la copie (phase 13) : un texte marqué sensible n'est jamais envoyé seul.
   Par un geste volontaire (tuile, poignée, partage, menu de sélection), il est envoyé.
+- Exception, codes de vérification (phase 05) : un texte marqué sensible qui a la forme d'un code part
+  seul, avec `sensitive: true`. Forme : 12 caractères au plus, seulement des chiffres, des espaces et des
+  tirets, 4 à 8 chiffres. Un PIN de même forme part aussi (Android ne distingue pas les deux).
+- Ordinateur, texte reçu avec `sensitive: true` :
+  - Mac : écrit avec `org.nspasteboard.ConcealedType` (hors de l'historique des gestionnaires de
+    presse-papiers), notification « Contenu masqué » ;
+  - Windows : exclu de l'historique Windows, du nuage et de la surveillance
+    (`ExcludeClipboardContentFromMonitorProcessing`) ; Linux : marqué « mot de passe » pour KDE ;
+  - effacé au bout de 60 s si le presse-papiers n'a pas changé entre-temps (Mac : même `changeCount` ;
+    Windows / Linux : toujours le même texte). L'effacement n'est jamais renvoyé au téléphone.
 
 ## Limites connues (v1)
 

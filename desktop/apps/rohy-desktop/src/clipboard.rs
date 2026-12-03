@@ -1,5 +1,7 @@
 //! Decides which clipboard contents leave the computer (policy + echo suppression).
 
+use std::time::{Duration, Instant};
+
 use rohy_core::policy::{EchoGuard, should_sync};
 
 pub struct ClipboardLogic {
@@ -29,6 +31,40 @@ impl ClipboardLogic {
     }
 }
 
+/// Remembers the last sensitive clip written and says when to clear it (60 s, if still there).
+#[derive(Default)]
+pub struct SensitiveExpiry {
+    pending: Option<(String, Instant)>,
+}
+
+impl SensitiveExpiry {
+    const LIFETIME: Duration = Duration::from_secs(60);
+
+    pub fn written(&mut self, text: &str, at: Instant) {
+        self.pending = Some((text.to_string(), at));
+    }
+
+    /// True when a secret is waiting and its lifetime has passed (read the clipboard only then).
+    pub fn expired(&self, now: Instant) -> bool {
+        self.pending
+            .as_ref()
+            .is_some_and(|(_, at)| now.saturating_duration_since(*at) >= Self::LIFETIME)
+    }
+
+    /// True once, when the lifetime has passed: the clipboard is cleared only if it still holds the secret.
+    pub fn due(&mut self, now: Instant, current: Option<&str>) -> bool {
+        let Some((text, at)) = &self.pending else {
+            return false;
+        };
+        if now.saturating_duration_since(*at) < Self::LIFETIME {
+            return false;
+        }
+        let same = current == Some(text.as_str());
+        self.pending = None;
+        same
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -47,5 +83,42 @@ mod tests {
         assert_eq!(logic.on_poll(&secret, Some("mot de passe".into())), None);
         logic.mark_written("du téléphone");
         assert_eq!(logic.on_poll(&[], Some("du téléphone".into())), None);
+    }
+
+    const MINUTE: Duration = Duration::from_secs(60);
+
+    #[test]
+    fn sensitive_expiry_waits_a_minute() {
+        let t0 = Instant::now();
+        let mut expiry = SensitiveExpiry::default();
+        assert!(!expiry.due(t0, Some("123456")));
+        expiry.written("123456", t0);
+        assert!(!expiry.due(t0 + Duration::from_secs(59), Some("123456")));
+        assert!(!expiry.expired(t0 + Duration::from_secs(59)));
+        assert!(expiry.expired(t0 + MINUTE));
+        assert!(expiry.due(t0 + MINUTE, Some("123456")));
+        assert!(!expiry.expired(t0 + MINUTE));
+        assert!(!expiry.due(t0 + MINUTE * 2, Some("123456")));
+    }
+
+    #[test]
+    fn sensitive_expiry_leaves_other_content_alone() {
+        let t0 = Instant::now();
+        let mut expiry = SensitiveExpiry::default();
+        expiry.written("123456", t0);
+        assert!(!expiry.due(t0 + MINUTE, Some("autre chose")));
+        assert!(!expiry.due(t0 + MINUTE, None));
+        assert!(!expiry.due(t0 + MINUTE * 2, Some("123456")));
+    }
+
+    #[test]
+    fn sensitive_expiry_latest_write_wins() {
+        let t0 = Instant::now();
+        let mut expiry = SensitiveExpiry::default();
+        expiry.written("111111", t0);
+        expiry.written("222222", t0 + Duration::from_secs(30));
+        assert!(!expiry.due(t0 + MINUTE, Some("222222")));
+        assert!(!expiry.due(t0 + MINUTE, Some("111111")));
+        assert!(expiry.due(t0 + Duration::from_secs(90), Some("222222")));
     }
 }

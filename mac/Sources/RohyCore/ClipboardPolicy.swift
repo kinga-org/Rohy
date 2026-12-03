@@ -38,3 +38,13 @@ public struct EchoGuard {
         return changeCount != ownChangeCount
     }
 }
+
+/// Auto-clear of a secret clip (verification code) received from the phone.
+public enum SensitiveClear {
+    public static let delay: TimeInterval = 60
+
+    /// True only if nothing touched the pasteboard since Rohy wrote the secret.
+    public static func shouldClear(writtenChangeCount: Int, currentChangeCount: Int) -> Bool {
+        writtenChangeCount == currentChangeCount
+    }
+}

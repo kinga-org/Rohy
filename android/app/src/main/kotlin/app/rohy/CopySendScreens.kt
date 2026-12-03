@@ -60,7 +60,7 @@ fun CopySendActivateScreen(onOpenSettings: () -> Unit, onLater: () -> Unit, onRe
         Card {
             Guarantee(RohyIcons.Eye, "Rohy ne lit le presse-papiers que juste après une copie. Il ne lit pas ce que tu tapes ni ce qui est à l'écran.")
             Divider()
-            Guarantee(RohyIcons.Lock, "Les mots de passe et codes marqués secrets ne partent jamais seuls. Pour en envoyer un, utilise la tuile ou la poignée.")
+            Guarantee(RohyIcons.Lock, "Les mots de passe ne partent jamais seuls. Un code de vérification part, puis s'efface de l'ordinateur au bout d'une minute.")
             Divider()
             Guarantee(RohyIcons.Power, "Coupe-le quand tu veux avec l'interrupteur de l'accueil.")
         }
