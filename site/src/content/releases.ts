@@ -28,6 +28,25 @@ const files = (v: string, { linux = true, testSignature = false } = {}): Release
 
 export const RELEASES: Release[] = [
   {
+    version: "0.3.0",
+    date: "2026-12-03",
+    files: files("0.3.0"),
+    notes: [
+      {
+        en: "Android: copy a text, it goes to the computer on its own (option; passwords never leave on their own).",
+        fr: "Android : copie un texte, il part tout seul vers l’ordinateur (option ; les mots de passe ne partent jamais seuls).",
+      },
+      {
+        en: "Verification codes you copy reach the computer on their own and are cleared after a minute.",
+        fr: "Les codes de vérification copiés arrivent seuls sur l’ordinateur et s’effacent au bout d’une minute.",
+      },
+      {
+        en: "Android: swipe Rohy’s notification away and it stays hidden.",
+        fr: "Android : glisse la notification de Rohy, elle ne revient plus.",
+      },
+    ],
+  },
+  {
     version: "0.2.0",
     date: "2026-11-27",
     files: files("0.2.0"),
@@ -89,20 +108,7 @@ export const RELEASES: Release[] = [
 ];
 
 /** Changes merged on main but not released yet. Empty it when they ship. */
-export const UPCOMING: Text[] = [
-  {
-    en: "Android: copy a text, it goes to the computer on its own (option; passwords never leave on their own).",
-    fr: "Android : copie un texte, il part tout seul vers l’ordinateur (option ; les mots de passe ne partent jamais seuls).",
-  },
-  {
-    en: "Verification codes you copy reach the computer on their own and are cleared after a minute.",
-    fr: "Les codes de vérification copiés arrivent seuls sur l’ordinateur et s’effacent au bout d’une minute.",
-  },
-  {
-    en: "Android: swipe Rohy’s notification away and it stays hidden.",
-    fr: "Android : glisse la notification de Rohy, elle ne revient plus.",
-  },
-];
+export const UPCOMING: Text[] = [];
 
 export const LATEST = RELEASES[0];
 

@@ -23,13 +23,12 @@ le détail de chaque session de travail est dans un journal daté (`AAAA-MM-JJ.m
 
 ## Releases
 
-- Dernière publiée : **0.2.0** (Android, macOS, Windows, Linux), le 2026-11-27. Premier APK signé avec
-  la vraie clé du propriétaire (secrets GitHub `ROHY_KEY*`) : passer de la 0.1.x demande de désinstaller
-  puis de réassocier, une seule fois. Contenu : identité Lagon & Soleil, poignée d'envoi déplaçable,
-  bouton Ajouter / Retirer de la tuile, boutons « Ouvrir » Samsung/Huawei.
-- Dans `main`, pas encore publié : envoi dès la copie (option, phase 13) ; notification Android qu'on
-  peut glisser pour la masquer (elle ne revient plus à chaque envoi) ; codes de vérification copiés
-  envoyés seuls à l'ordinateur et effacés au bout d'une minute (phase 05).
+- Dernière publiée : **0.3.0** (Android, macOS, Windows, Linux), le 2026-12-03 (tag poussé ; le
+  propriétaire publie le brouillon). Contenu : envoi dès la copie (option, phase 13) ; notification
+  Android qu'on peut glisser pour la masquer (elle ne revient plus à chaque envoi) ; codes de
+  vérification copiés envoyés seuls à l'ordinateur et effacés au bout d'une minute (phase 05).
+- Avant : **0.2.0**, le 2026-11-27. Premier APK signé avec la vraie clé du propriétaire (secrets GitHub
+  `ROHY_KEY*`) : passer de la 0.1.x demande de désinstaller puis de réassocier, une seule fois.
 - Testé sur téléphone : Samsung S24 Ultra (Android 16), Huawei P30 Pro (Android 10). Non testés :
   Android 11 à 15 et 17, `Rohy.exe` sur Windows. Bureau : l'app Linux fonctionne sur le portable du
   propriétaire.
