@@ -55,7 +55,10 @@ pub struct DeviceRow {
 pub enum Effect {
     None,
     /// Write this text to the computer clipboard.
-    WriteClipboard(String),
+    WriteClipboard {
+        text: String,
+        sensitive: bool,
+    },
     /// A phone just paired: close the pairing window.
     PairingDone,
 }
@@ -72,7 +75,10 @@ impl Model {
             }
             Event::Received { clip, device } => {
                 activity(format!("Texte reçu de {}", device.name));
-                Effect::WriteClipboard(clip.text)
+                Effect::WriteClipboard {
+                    text: clip.text,
+                    sensitive: clip.sensitive,
+                }
             }
             Event::ConnectionsChanged(devices) => {
                 self.connected = devices;
@@ -244,10 +250,40 @@ mod tests {
             vec![galaxy],
             130,
         );
-        assert_eq!(effect, Effect::WriteClipboard("bonjour".into()));
+        assert_eq!(
+            effect,
+            Effect::WriteClipboard {
+                text: "bonjour".into(),
+                sensitive: false
+            }
+        );
         assert_eq!(
             model.last_event.as_ref().map(|a| a.text.as_str()),
             Some("Texte reçu de Galaxy")
+        );
+    }
+
+    #[test]
+    fn a_sensitive_clip_is_written_sensitive() {
+        let mut model = Model::default();
+        let galaxy = device(1, "Galaxy");
+        let clip = Clip {
+            sensitive: true,
+            ..Clip::new("482913")
+        };
+        assert_eq!(
+            model.apply(
+                Event::Received {
+                    clip,
+                    device: galaxy.clone()
+                },
+                vec![galaxy],
+                0
+            ),
+            Effect::WriteClipboard {
+                text: "482913".into(),
+                sensitive: true
+            }
         );
     }
 

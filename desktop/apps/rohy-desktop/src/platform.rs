@@ -58,13 +58,52 @@ pub fn current_clipboard_text() -> Option<String> {
 }
 
 /// Writes text received from a phone. The `Clipboard` must outlive the call on Linux (X11 serves it).
-pub fn write_clipboard(clipboard: &mut Option<arboard::Clipboard>, text: &str) -> bool {
+/// A `sensitive` clip is kept out of the clipboard history (and cloud sync on Windows).
+pub fn write_clipboard(
+    clipboard: &mut Option<arboard::Clipboard>,
+    text: &str,
+    sensitive: bool,
+) -> bool {
     if clipboard.is_none() {
         *clipboard = arboard::Clipboard::new().ok();
     }
-    clipboard
-        .as_mut()
-        .is_some_and(|c| c.set_text(text.to_string()).is_ok())
+    let Some(c) = clipboard.as_mut() else {
+        return false;
+    };
+    if !sensitive {
+        return c.set_text(text.to_string()).is_ok();
+    }
+    #[cfg(windows)]
+    {
+        use arboard::SetExtWindows;
+        c.set()
+            .exclude_from_monitoring()
+            .exclude_from_cloud()
+            .exclude_from_history()
+            .text(text.to_string())
+            .is_ok()
+    }
+    #[cfg(target_os = "linux")]
+    {
+        use arboard::SetExtLinux;
+        c.set()
+            .exclude_from_history()
+            .text(text.to_string())
+            .is_ok()
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
+    {
+        c.set_text(text.to_string()).is_ok()
+    }
+}
+
+/// Empties the clipboard (used to drop an expired secret). Nothing is written, so the watcher has no
+/// text to send back: an empty clipboard never syncs, and the secret stays its last seen text.
+pub fn clear_clipboard(clipboard: &mut Option<arboard::Clipboard>) -> bool {
+    if clipboard.is_none() {
+        *clipboard = arboard::Clipboard::new().ok();
+    }
+    clipboard.as_mut().is_some_and(|c| c.clear().is_ok())
 }
 
 pub struct Tray {
