@@ -70,11 +70,13 @@ class SyncService : Service() {
         }
     }
     private var wifiUp = false
+    @Volatile private var notificationHidden = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
+        running = this
         storage = Storage(this)
         edgeHandle = EdgeHandle(
             this, storage,
@@ -88,6 +90,16 @@ class SyncService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startForeground(NOTIFICATION_ID, notification(status.value), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        dispatch(intent)
+        return START_STICKY
+    }
+
+    /**
+     * Runs a request on the worker thread. Requests made while the service runs come here directly
+     * (see [launch]): going through startForegroundService again would re-post the notification the
+     * user swiped away.
+     */
+    private fun dispatch(intent: Intent?) {
         val action = intent?.action ?: ACTION_START
         val text = intent?.getStringExtra(EXTRA_TEXT)
         val uri = intent?.getStringExtra(EXTRA_URI)
@@ -97,7 +109,11 @@ class SyncService : Service() {
             reason?.let { log("Service démarré ($it)") }
             handle(action, text, uri, sensitive)
         }
-        return START_STICKY
+    }
+
+    /** The user swiped the notification away (Android 14+): keep it hidden until the service restarts. */
+    private fun hideNotification() {
+        notificationHidden = true
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -106,6 +122,7 @@ class SyncService : Service() {
     }
 
     override fun onDestroy() {
+        running = null
         edgeHandle.update(false)
         runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(networkCallback) }
         executor.execute { disconnect() }
@@ -249,7 +266,9 @@ class SyncService : Service() {
         if (previous.journalGroup != newStatus.journalGroup) log(newStatus.label + (detail?.let { " ($it)" } ?: ""))
         mutableStatus.value = newStatus
         main.post {
-            getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(newStatus))
+            if (!notificationHidden) {
+                getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(newStatus))
+            }
             edgeHandle.update(handleVisible())
         }
     }
@@ -294,6 +313,11 @@ class SyncService : Service() {
             .setContentText(status.label)
             .setContentIntent(open)
             .setOngoing(true)
+            .setDeleteIntent(
+                PendingIntent.getBroadcast(
+                    this, 2, Intent(this, NotificationHiddenReceiver::class.java), PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
             .addAction(sendAction)
         return builder.build()
     }
@@ -339,9 +363,19 @@ class SyncService : Service() {
         /** After the edge handle settings changed in the app. */
         fun refreshHandle(context: Context) = launch(context, ACTION_HANDLE)
 
+        @Volatile private var running: SyncService? = null
+
         private fun launch(context: Context, action: String, extras: Intent.() -> Unit = {}) {
             val intent = Intent(context, SyncService::class.java).setAction(action).apply(extras)
+            val service = running
+            // Already running in this process: no new start, so a swiped-away notification stays away.
+            if (service != null && runCatching { service.dispatch(intent) }.isSuccess) return
             context.startForegroundService(intent)
+        }
+
+        /** Called by [NotificationHiddenReceiver]. */
+        fun notificationHidden() {
+            running?.hideNotification()
         }
     }
 }

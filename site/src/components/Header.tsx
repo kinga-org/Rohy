@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { pathFor, t, type Lang, type Page } from "@/content/i18n";
+import { featuresPath, pathFor, t, type Lang, type Page } from "@/content/i18n";
 import { Logo, MenuIcon } from "./Icons";
 import { LangSwitch } from "./LangSwitch";
 
@@ -10,9 +10,17 @@ import { LangSwitch } from "./LangSwitch";
 export function Header({ lang, page }: { lang: Lang; page: Page }) {
   const d = t(lang).nav;
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const download = `${pathFor(lang, "home")}#download`;
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -30,6 +38,7 @@ export function Header({ lang, page }: { lang: Lang; page: Page }) {
   const close = () => setOpen(false);
 
   return (
+    <div className="header-bar" data-scrolled={scrolled}>
     <header className="header">
       <Link href={pathFor(lang, "home")} className="brand">
         <Logo />
@@ -37,7 +46,8 @@ export function Header({ lang, page }: { lang: Lang; page: Page }) {
       </Link>
       <span className="spacer" />
       <nav aria-label={d.label} className="links">
-        <Link href={download}>{d.download}</Link>
+        <Link href={featuresPath(lang)}>{d.features}</Link>
+        <Link href={pathFor(lang, "guide")} aria-current={current("guide")}>{d.guide}</Link>
         <Link href={pathFor(lang, "releases")} aria-current={current("releases")}>{d.releases}</Link>
         <Link href={pathFor(lang, "reviews")} aria-current={current("reviews")}>{d.reviews}</Link>
       </nav>
@@ -57,8 +67,11 @@ export function Header({ lang, page }: { lang: Lang; page: Page }) {
       {open && (
         <nav id={panelId} aria-label={d.label} className="menu-panel">
           <Link href={download} onClick={close}>{d.download}</Link>
+          <Link href={featuresPath(lang)} onClick={close}>{d.features}</Link>
+          <Link href={pathFor(lang, "guide")} aria-current={current("guide")} onClick={close}>{d.guide}</Link>
           <Link href={pathFor(lang, "releases")} aria-current={current("releases")} onClick={close}>{d.releases}</Link>
           <Link href={pathFor(lang, "reviews")} aria-current={current("reviews")} onClick={close}>{d.reviews}</Link>
+          <Link href={pathFor(lang, "privacy")} aria-current={current("privacy")} onClick={close}>{d.privacy}</Link>
           <hr />
           <div className="menu-lang">
             <span>{d.language}</span>
@@ -67,5 +80,6 @@ export function Header({ lang, page }: { lang: Lang; page: Page }) {
         </nav>
       )}
     </header>
+    </div>
   );
 }

@@ -105,8 +105,8 @@ export function CheckIcon() {
 export function Duo({ label }: { label: string }) {
   return (
     <svg viewBox="0 0 318 110" role="img" aria-label={label}>
-      <path d="M100 62 C 134 18, 180 18, 208 54" fill="none" stroke="#1B6E85" strokeWidth="4" strokeLinecap="round" strokeDasharray="1 10" />
-      <path d="M154 40 c -7 -5 -13 -9 -13 -15 a 6.5 6.5 0 0 1 13 -2 a 6.5 6.5 0 0 1 13 2 c 0 6 -6 10 -13 15 z" fill="#F5B71E" />
+      <path className="duo-link" d="M100 62 C 134 18, 180 18, 208 54" fill="none" stroke="#1B6E85" strokeWidth="4" strokeLinecap="round" strokeDasharray="1 10" />
+      <path className="duo-heart" d="M154 40 c -7 -5 -13 -9 -13 -15 a 6.5 6.5 0 0 1 13 -2 a 6.5 6.5 0 0 1 13 2 c 0 6 -6 10 -13 15 z" fill="#F5B71E" />
       <rect x="44" y="16" width="54" height="86" rx="15" fill="#FFFFFF" />
       <rect x="62" y="22" width="18" height="4" rx="2" fill="#E0ECEF" />
       <circle cx="62" cy="56" r="3.6" fill="#0E2A33" />
