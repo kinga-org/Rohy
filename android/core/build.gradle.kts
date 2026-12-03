@@ -29,6 +29,9 @@ dependencies {
 tasks.test {
     systemProperty("rohy.vectors", rootProject.file("../protocol/test-vectors.json").absolutePath)
     System.getenv("ROHY_HARNESS")?.let { environment("ROHY_HARNESS", it) }
+    // Gradle does not track environment variables: without this, results from a run without the harness
+    // (interop test skipped, coverage under the Kover bounds) were reused by the pre-push check.
+    inputs.property("rohyHarness", System.getenv("ROHY_HARNESS") ?: "")
 }
 
 kover {
