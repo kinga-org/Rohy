@@ -36,6 +36,9 @@ d'activation, aide « Paramètre restreint », et la note des règles.
   un bouton vers les infos de l'app. L'interrupteur reflète l'état réel du service.
 - **Repérage :** message « Copié » (aperçu du presse-papiers d'Android 13+, toasts Samsung et autres
   langues) ; appui sur un bouton ou une entrée de menu « Copier » (seule voie sur Android 10-12).
+  Sur Pixel (Android 14), l'aperçu n'a ni le mot « Copié » ni « ClipboardOverlay » dans son nom :
+  Rohy reconnaît alors une nouvelle fenêtre de System UI dont le seul texte est l'aperçu
+  (`CopySignals.systemOverlay`). L'aperçu n'est jamais gardé ni noté.
 - **Lecture :** fenêtre d'accessibilité de 1 px qui prend le focus ; repli : activité invisible (comme
   la tuile).
 - **Règles d'envoi :** jamais un texte sensible ; jamais un texte qui vient d'arriver de l'ordinateur
@@ -76,3 +79,15 @@ d'activation, aide « Paramètre restreint », et la note des règles.
   seul « dernier texte synchronisé » sert d'anti-écho et d'anti-doublon dans les deux sens, rien n'est
   lu hors connexion.
 - Builds de test : paquet `app.rohy.debug`, nom « Rohy test », installés à côté de la vraie app.
+
+## Pixel 4a 5G, Android 14 (2026-12-03)
+- Rohy 0.3.0 : aucune copie repérée. La vignette du presse-papiers arrive comme une fenêtre
+  `android.widget.FrameLayout` de `com.android.systemui`, avec un seul texte (l'aperçu de la copie),
+  sans « Copié ». Le bouton « Copier » de la barre flottante de Chrome n'envoie aucun clic.
+- Correctif : `CopySignals.systemOverlay` (Android 13+, System UI, `FrameLayout`, un seul texte, pas un
+  changement de contenu). Volet des notifications (plusieurs textes) et écran de verrouillage
+  (changement de contenu) exclus. Essai sur le Pixel (build de test) : 2 copies sur 2 repérées et
+  envoyées.
+- Limite : chaque fabricant affiche autre chose. Piste suivante : autorisation `READ_CLIPBOARD` donnée
+  une fois par ADB (sans root), puis un test « Copie ce texte » à l'activation.
+

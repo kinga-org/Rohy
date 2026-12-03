@@ -108,7 +108,12 @@ export const RELEASES: Release[] = [
 ];
 
 /** Changes merged on main but not released yet. Empty it when they ship. */
-export const UPCOMING: Text[] = [];
+export const UPCOMING: Text[] = [
+  {
+    en: "Android: send on copy now works on Pixel phones.",
+    fr: "Android : l’envoi dès la copie marche maintenant sur les Pixel.",
+  },
+];
 
 export const LATEST = RELEASES[0];
 
