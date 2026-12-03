@@ -88,7 +88,7 @@ const en = {
     trustLabel: "In short",
     trust: [
       { mark: "E2E", title: "End-to-end encrypted", text: "Only your two devices can read what goes across." },
-      { mark: "Wi-Fi", title: "On your Wi-Fi", text: "Straight across, no server, no cloud." },
+      { mark: "Wi-Fi", title: "On your Wi-Fi", text: "Straight across, no server, no cloud. No Wi-Fi? Your phone’s hotspot is enough, even with mobile data off." },
       { mark: "QR", title: "No account", text: "Pair with a QR code, that’s all." },
       { mark: "0 €", title: "Free and open source", text: "Open code, no ads, no trackers." },
     ],
@@ -194,7 +194,7 @@ const en = {
     ],
     pair: {
       steps: [
-        "Phone and computer on the same Wi-Fi.",
+        "Phone and computer on the same Wi-Fi, or the computer connected to the phone’s hotspot.",
         "On the computer, Rohy menu → “Pair a phone”. A QR code appears.",
         "In the Android app, tap “Scan the QR code” and point it at the computer screen.",
       ],
@@ -224,6 +224,7 @@ const en = {
     faqTitle: "Questions and troubleshooting",
     faq: [
       { q: "Nothing arrives on the computer", a: "Check that both are on the same Wi-Fi, and not on a “guest” network: those often stop devices from seeing each other. The Android app should show “Connected”. If not, open the Rohy menu on the computer to see its state." },
+      { q: "No Wi-Fi around?", a: "Turn on your phone’s mobile hotspot and connect the computer to it. Rohy only needs that link between the two, not the internet: it works even with mobile data off. If you leave data on, the computer may use your plan for everything else." },
       { q: "The connection drops when the screen is off", a: "Samsung and Huawei put apps to sleep. On the app’s home screen, “Keep the connection” has a button that opens the right setting (battery “Unrestricted” on Samsung, “Manage manually” on Huawei)." },
       { q: "Why can’t Android send everything by itself?", a: "Since Android 10, no app can read the clipboard in the background. Hence the tile, the handle, the selection menu and Share. Send on copy (next version) gets around this with accessibility, without root." },
       { q: "Linux: what I copy doesn’t reach the phone", a: "On GNOME with Wayland, an app can’t know you copied something. Send from the Rohy icon menu. On KDE, Xfce and Cinnamon, it works by itself." },
@@ -353,7 +354,7 @@ const fr: Dict = {
     trustLabel: "En bref",
     trust: [
       { mark: "E2E", title: "Chiffré de bout en bout", text: "Seuls tes deux appareils lisent ce qui passe." },
-      { mark: "Wi-Fi", title: "Sur ton Wi-Fi", text: "Directement, sans serveur ni cloud." },
+      { mark: "Wi-Fi", title: "Sur ton Wi-Fi", text: "Directement, sans serveur ni cloud. Pas de Wi-Fi ? Le partage de connexion du téléphone suffit, même sans données mobiles." },
       { mark: "QR", title: "Sans compte", text: "On associe avec un QR code, c’est tout." },
       { mark: "0 €", title: "Gratuit et libre", text: "Code ouvert, pas de pub, pas de traceur." },
     ],
@@ -459,7 +460,7 @@ const fr: Dict = {
     ],
     pair: {
       steps: [
-        "Téléphone et ordinateur sur le même Wi-Fi.",
+        "Téléphone et ordinateur sur le même Wi-Fi, ou l’ordinateur connecté au partage de connexion du téléphone.",
         "Sur l’ordinateur, menu de Rohy → « Associer un téléphone ». Un QR code s’affiche.",
         "Dans l’app Android, touche « Scanner le QR code » et vise l’écran de l’ordinateur.",
       ],
@@ -489,6 +490,7 @@ const fr: Dict = {
     faqTitle: "Questions et dépannage",
     faq: [
       { q: "Rien n’arrive sur l’ordinateur", a: "Vérifie que les deux sont sur le même Wi-Fi, et pas sur un réseau « invité » : ces réseaux empêchent souvent les appareils de se voir. L’app Android doit afficher « Connecté ». Sinon, ouvre le menu de Rohy sur l’ordinateur pour voir son état." },
+      { q: "Pas de Wi-Fi sous la main ?", a: "Active le point d’accès mobile (partage de connexion) de ton téléphone et connecte l’ordinateur à ce réseau. Rohy n’a besoin que de ce lien entre les deux, pas d’Internet : ça marche même avec les données mobiles coupées. Si tu les laisses allumées, l’ordinateur peut utiliser ton forfait pour le reste." },
       { q: "La connexion se coupe quand l’écran est éteint", a: "Samsung et Huawei mettent les apps en veille. Sur l’accueil de l’app, « Garder la connexion » propose un bouton qui ouvre le bon réglage (batterie « Non restreinte » sur Samsung, « Gérer manuellement » sur Huawei)." },
       { q: "Pourquoi Android ne peut-il pas tout envoyer seul ?", a: "Depuis Android 10, aucune app ne peut lire le presse-papiers en arrière-plan. D’où la tuile, la poignée, le menu de sélection et le partage. L’envoi dès la copie (prochaine version) contourne cette limite avec l’accessibilité, sans root." },
       { q: "Linux : ce que je copie n’arrive pas sur le téléphone", a: "Sous GNOME en Wayland, une app ne peut pas savoir qu’on a copié. Envoie depuis le menu de l’icône de Rohy. Sous KDE, Xfce et Cinnamon, ça marche tout seul." },
