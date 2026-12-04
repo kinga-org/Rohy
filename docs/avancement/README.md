@@ -14,12 +14,13 @@ le détail de chaque session de travail est dans un journal daté (`AAAA-MM-JJ.m
 | [05 — Codes de vérification vers l'ordinateur](../phases/05-prototype-otp-compagnon.md) | Étape 1 faite (Samsung + Mac) | Essai sur un vrai Windows ; étape 2 (lire le code dans la notification, POC) |
 | [06 — Fiabilité et accueil Samsung](../phases/06-fiabilite-samsung.md) | En cours | Test d'endurance de 24 h |
 | [07 — Cœur Rust et serveur pour le bureau](../phases/07-coeur-rust.md) | Terminée | — |
-| [08 — App de bureau Windows et Linux (iced)](../phases/08-app-bureau-iced.md) | En cours | Installateurs (`.msi`, `.deb` / AppImage), essai sur un vrai Windows (Linux essayé : fonctionne) |
+| [08 — App de bureau Windows et Linux (iced)](../phases/08-app-bureau-iced.md) | En cours | Essai sur un vrai Windows (Linux essayé : fonctionne) ; installateurs en phase 15 |
 | [09 — Plusieurs ordinateurs par téléphone](../phases/09-plusieurs-ordinateurs.md) | À faire | Tout |
-| [10 — Poignée d'envoi](../phases/10-poignee-envoi.md) | Fonctionne (Samsung, Pixel) | Essais sur le Huawei (Android 10) et en paysage |
+| [10 — Poignée d'envoi](../phases/10-poignee-envoi.md) | Fonctionne (Samsung) | Essais sur le Huawei (Android 10) et en paysage |
 | [11 — Identité Lagon & Soleil, logo « La corde »](../phases/11-identite.md) | En cours (Android, Mac, Windows, Linux codés) | Essais réels sur chaque système, autres écrans Android |
 | [12 — Site vitrine `rohy.kingalabs.com`](../phases/12-site-vitrine.md) | En ligne ; Guide, Confidentialité et captures en ligne (PR #32, déployé le 2026-12-01) | Envoi des fichiers dans R2 depuis le workflow de release |
-| [13 — Envoi dès la copie](../phases/13-envoi-a-la-copie.md) | Fonctionne (Samsung) | Essai sur le Huawei (Android 10) et parcours « paramètre restreint » avec l'APK du site |
+| [13 — Envoi dès la copie](../phases/13-envoi-a-la-copie.md) | Fonctionne (Samsung, Pixel) | Essai sur le Huawei (Android 10) et parcours « paramètre restreint » avec l'APK du site |
+| [15 — Installation et mises à jour](../phases/15-installation-mises-a-jour.md) | À faire | Tout : `.msi`, Homebrew, `.deb` / AppImage, mise à jour continue (gratuit, sans signature Apple ni Windows payante) |
 
 ## Releases
 
@@ -51,13 +52,15 @@ le détail de chaque session de travail est dans un journal daté (`AAAA-MM-JJ.m
 3. Phase 10 : essayer la poignée sur le Huawei (Android 10).
 4. Phase 08 : essayer `Rohy.exe` sur un vrai Windows.
 5. Phase 06 : test d'endurance de 24 h, écran éteint, changement de Wi-Fi et veille du Mac.
-6. Phase 08 : installateurs `.msi` et `.deb` / AppImage.
+6. Phase 15 : installateurs (`.msi`, Homebrew, `.deb` / AppImage) et mise à jour continue.
 7. Phase 09 : plusieurs ordinateurs par téléphone.
 8. Phase 05 : prototype des codes de vérification.
 9. Clé de signature Android définitive (fin des réinstallations à chaque version).
 
 ## Journal
 
+- [2026-12-04](2026-12-04.md) — phase 15 créée : installateurs et mise à jour continue, gratuit pour l'instant.
+- [2026-12-02](2026-12-02.md) — notification qu'on peut masquer, codes de vérification, releases 0.3.0 et 0.3.1 (envoi dès la copie sur Pixel), POC coller un fichier dans le Finder.
 - [2026-12-01](2026-12-01.md) — comparaison avec CrossPaste ; POC puis vraie fonction « Envoyer dès la copie » (phase 13), validée sur le Samsung ; site enrichi (fonctionnalités et captures, Guide, Confidentialité).
 - [2026-11-27](2026-11-27.md) — tuile Ajouter / Retirer ; poignée : onglet qui glisse sans croix, déplaçable des deux côtés (barre droite) ; site vitrine en ligne (phase 12), domaine `kingalabs.com`.
 - [2026-11-24](2026-11-24.md) — envoi depuis un jeu : poignée d'envoi façon Samsung (phase 10) ; piste « verre » écartée, identité Lagon & Soleil avec le logo « La corde » codée sur Android, Mac, Windows et Linux (phase 11).

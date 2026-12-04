@@ -12,7 +12,7 @@ appareils associés, synchronisation automatique du presse-papiers. Voir `docs/f
   GNOME Wayland : envoi manuel (limite documentée dans l'app).
 - Clé privée dans `keyring` (Gestionnaire d'identifiants Windows, Secret Service sous Linux).
 - Filtre des contenus secrets (formats Windows des gestionnaires de mots de passe).
-- Paquets : `.msi` (Windows), `.deb` / AppImage (Linux).
+- Paquets : `.msi` (Windows), `.deb` / AppImage (Linux), faits en phase 15.
 
 ## Dépendances
 Phase 07.
@@ -23,7 +23,7 @@ Phase 07.
 - [x] Surveillance et écriture du presse-papiers par système
 - [x] Stockage de la clé dans le trousseau du système
 - [x] Archives portables dans les releases GitHub (Windows `.zip`, Linux x86_64 `.tar.gz`)
-- [ ] Paquets d'installation (`.msi`, `.deb` / AppImage)
+- [ ] ~~Paquets d'installation (`.msi`, `.deb` / AppImage)~~ : déplacé en phase 15
 - [x] Test manuel Linux : l'app de la release fonctionne sur le portable du propriétaire (2026-11-19)
 - [ ] Test manuel Windows 11
 
