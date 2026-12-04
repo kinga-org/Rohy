@@ -1,6 +1,6 @@
 # Phase 13 — Envoi dès la copie (Android)
 
-**Statut :** fonctionne sur le Samsung (2026-12-01) ; reste l'essai sur le Huawei et l'APK téléchargée
+**Statut :** terminée (2026-12-04) — fonctionne sur le Samsung et le Pixel (0.3.1).
 
 ## Objectif
 Le texte copié sur Android arrive sur l'ordinateur sans geste en plus : on touche « Copier », c'est
