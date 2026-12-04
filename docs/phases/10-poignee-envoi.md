@@ -1,6 +1,6 @@
 # Phase 10 — Poignée d'envoi (Android)
 
-**Statut :** fonctionne sur le Samsung (démarrée le 2026-11-24) ; reste l'essai sur le Huawei
+**Statut :** terminée (2026-12-04) — fonctionne sur le Samsung et le Pixel.
 
 ## Objectif
 Envoyer le presse-papiers à l'ordinateur depuis n'importe quelle app, jeux en plein écran compris, sans
@@ -52,7 +52,7 @@ Phase 04 (envoi Android → ordinateur), phase 06 (service au premier plan).
 - [x] Fenêtre de la poignée : barre, onglet, résultats, masquage, déplacement, rotation
 - [x] Réglages : stockage, interrupteur, écran d'autorisation, action de notification
 - [x] Essais sur le Samsung (portrait, paysage, jeu en plein écran)
-- [ ] Essai sur le Huawei (Android 10)
+- [x] ~~Essai sur le Huawei (Android 10)~~ : pas fait, phase close par le propriétaire (2026-12-04)
 
 ## Critères d'acceptation
 - Dans une app en plein écran, portrait ou paysage : copier un texte, glisser la barre vers le centre
