@@ -37,6 +37,8 @@ pub enum Event {
 enum Command {
     Send(SecureMessage),
     Disconnect,
+    /// The same phone opened a newer connection: drop this one quietly (no 4403).
+    Superseded,
 }
 
 type Connections =
@@ -85,12 +87,15 @@ impl Drop for ServerHandle {
     }
 }
 
+/// Each phone once, oldest connection first, however many sockets it has open.
 fn connected(connections: &Connections) -> Vec<TrustedDevice> {
-    connections
-        .lock()
-        .expect("connections lock")
-        .values()
-        .filter_map(|(device, _)| device.clone())
+    let connections = connections.lock().expect("connections lock");
+    let mut ids: Vec<&u64> = connections.keys().collect();
+    ids.sort();
+    let mut seen = std::collections::HashSet::new();
+    ids.into_iter()
+        .filter_map(|id| connections[id].0.clone())
+        .filter(|device| seen.insert(device.id()))
         .collect()
 }
 
@@ -166,6 +171,7 @@ async fn serve(
     connections: Connections,
     events: mpsc::UnboundedSender<Event>,
 ) {
+    keep_alive(&stream);
     let Ok(socket) = tokio_tungstenite::accept_async(stream).await else {
         return;
     };
@@ -192,6 +198,7 @@ async fn serve(
             command = inbox.recv() => match command {
                 Some(Command::Send(message)) => session.send(&message),
                 Some(Command::Disconnect) => vec![Action::Close(rohy_core::CloseCode::Forbidden)],
+                Some(Command::Superseded) => break,
                 None => break,
             },
         };
@@ -238,14 +245,34 @@ async fn serve(
     }
 }
 
+/// A phone that vanishes without closing (sleep, Wi-Fi change) is dropped in about a minute instead of
+/// staying "connected" forever.
+fn keep_alive(stream: &TcpStream) {
+    let keepalive = socket2::TcpKeepalive::new()
+        .with_time(std::time::Duration::from_secs(30))
+        .with_interval(std::time::Duration::from_secs(10));
+    #[cfg(not(windows))]
+    let keepalive = keepalive.with_retries(3);
+    let _ = socket2::SockRef::from(stream).set_tcp_keepalive(&keepalive);
+}
+
 fn mark(
     connections: &Connections,
     id: u64,
     device: TrustedDevice,
     events: &mpsc::UnboundedSender<Event>,
 ) {
-    if let Some(entry) = connections.lock().expect("connections lock").get_mut(&id) {
-        entry.0 = Some(device);
+    {
+        let mut connections = connections.lock().expect("connections lock");
+        // A phone that reconnects (sleep, Wi-Fi change) often leaves its old socket open: the newest wins.
+        for (other, (known, sender)) in connections.iter() {
+            if *other != id && known.as_ref().is_some_and(|d| d.id() == device.id()) {
+                let _ = sender.send(Command::Superseded);
+            }
+        }
+        if let Some(entry) = connections.get_mut(&id) {
+            entry.0 = Some(device);
+        }
     }
     let _ = events.send(Event::ConnectionsChanged(connected(connections)));
 }

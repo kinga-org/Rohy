@@ -4291,6 +4291,7 @@ dependencies = [
  "mdns-sd",
  "rohy-core",
  "serde_json",
+ "socket2",
  "tokio",
  "tokio-tungstenite",
 ]

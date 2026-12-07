@@ -113,12 +113,15 @@ impl Model {
             ServerStatus::Failed(error) => Header::Failed(error.clone()),
             ServerStatus::Listening(_) if self.connected.is_empty() => Header::Waiting,
             ServerStatus::Listening(_) => Header::Connected {
-                names: self
-                    .connected
-                    .iter()
-                    .map(|d| d.name.as_str())
-                    .collect::<Vec<_>>()
-                    .join(", "),
+                names: if self.connected.len() > 2 {
+                    format!("{} téléphones", self.connected.len())
+                } else {
+                    self.connected
+                        .iter()
+                        .map(|d| d.name.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                },
                 activity: self.last_event.as_ref().map(|activity| {
                     format!(
                         "{} · {}",
@@ -321,6 +324,25 @@ mod tests {
                 activity: Some("Texte reçu de Galaxy · il y a 12 s".into())
             }
         );
+        // Two phones are named; from three on the header counts them so the menu stays narrow.
+        model.last_event = None;
+        model.connected = vec![galaxy.clone(), device(2, "Pixel")];
+        assert_eq!(
+            model.header(0),
+            Header::Connected {
+                names: "Galaxy, Pixel".into(),
+                activity: None
+            }
+        );
+        model.connected = vec![galaxy.clone(), device(2, "Pixel"), device(3, "Huawei")];
+        assert_eq!(
+            model.header(0),
+            Header::Connected {
+                names: "3 téléphones".into(),
+                activity: None
+            }
+        );
+        model.connected = vec![galaxy.clone()];
         let rows = model.device_rows();
         assert_eq!(rows[0].id, galaxy.id());
         assert!(rows[0].connected);

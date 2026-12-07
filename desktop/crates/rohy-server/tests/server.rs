@@ -195,3 +195,32 @@ async fn advertises_and_lists_addresses() {
             .all(|ip| ip != "127.0.0.1")
     );
 }
+
+#[tokio::test]
+async fn a_phone_that_reconnects_replaces_its_old_connection() {
+    let (server, registry, mut events) = server().await;
+    let token = registry.pairing.lock().unwrap().open();
+    let mut first = Phone::connect(server.port(), Identity::generate()).await;
+    first.send(SecureMessage::Pair { token }).await;
+    first.receive().await;
+    let Event::Paired(device) = event(&mut events).await else {
+        panic!("expected paired")
+    };
+    event(&mut events).await;
+
+    // The old socket is still open (the phone slept or changed Wi-Fi without closing it).
+    let _second = Phone::connect(server.port(), first.identity.clone()).await;
+    assert_eq!(
+        event(&mut events).await,
+        Event::ConnectionsChanged(vec![device.clone()])
+    );
+    assert_eq!(server.connected_devices(), vec![device]);
+
+    // The old connection is dropped, without the 4403 that would tell the phone it was removed.
+    let closed = tokio::time::timeout(Duration::from_secs(5), first.socket.next())
+        .await
+        .expect("timeout");
+    if let Some(Ok(Message::Close(Some(frame)))) = closed {
+        assert_ne!(u16::from(frame.code), 4403);
+    }
+}

@@ -28,6 +28,17 @@ const files = (v: string, { linux = true, testSignature = false } = {}): Release
 
 export const RELEASES: Release[] = [
   {
+    version: "0.3.2",
+    date: "2026-12-07",
+    files: files("0.3.2"),
+    notes: [
+      {
+        en: "Mac, Windows and Linux: a phone that reconnects is listed once, and the menu stays narrow.",
+        fr: "Mac, Windows et Linux : un téléphone qui se reconnecte n’apparaît qu’une fois, et le menu reste étroit.",
+      },
+    ],
+  },
+  {
     version: "0.3.1",
     date: "2026-12-03",
     files: files("0.3.1"),

@@ -51,14 +51,21 @@ public final class SyncServer {
     }
 
     public var connectedDevices: [TrustedDevice] {
-        connections.values.compactMap { $0.session.device }
+        ConnectedPhones.unique(connections.values.compactMap { $0.session.device })
     }
 
     public func start() throws {
         let webSocket = NWProtocolWebSocket.Options()
         webSocket.autoReplyPing = true
         webSocket.maximumMessageSize = 2 * RohyProtocol.maxTextBytes
-        let parameters = NWParameters.tcp
+        // Keepalive: a phone that vanishes without closing (sleep, Wi-Fi change) is dropped in about
+        // a minute instead of staying "connected" forever.
+        let tcp = NWProtocolTCP.Options()
+        tcp.enableKeepalive = true
+        tcp.keepaliveIdle = 30
+        tcp.keepaliveInterval = 10
+        tcp.keepaliveCount = 3
+        let parameters = NWParameters(tls: nil, tcp: tcp)
         parameters.defaultProtocolStack.applicationProtocols.insert(webSocket, at: 0)
         parameters.allowLocalEndpointReuse = true
 
@@ -110,6 +117,11 @@ public final class SyncServer {
         delegate?.syncServer(self, didChangeState: newState)
     }
 
+    private func closeOlderConnections(of device: TrustedDevice, keeping newest: ObjectIdentifier) {
+        let all = connections.map { ($0.key, $0.value.session.device) }
+        ConnectedPhones.superseded(by: newest, as: device, among: all).forEach { connections[$0]?.cancel() }
+    }
+
     private func accept(_ connection: NWConnection) {
         let session = ServerSession(identity: identity, serverName: name, store: store, pairing: pairing)
         let phone = PhoneConnection(connection: connection, session: session, queue: queue)
@@ -118,9 +130,11 @@ public final class SyncServer {
             guard let self, let phone else { return }
             switch action {
             case .paired(let device):
+                self.closeOlderConnections(of: device, keeping: id)
                 self.delegate?.syncServer(self, didPair: device)
                 self.delegate?.syncServerConnectionsDidChange(self)
-            case .authenticated:
+            case .authenticated(let device):
+                self.closeOlderConnections(of: device, keeping: id)
                 self.delegate?.syncServerConnectionsDidChange(self)
             case .received(let clip):
                 if let device = phone.session.device { self.delegate?.syncServer(self, didReceive: clip, from: device) }
