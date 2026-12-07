@@ -51,7 +51,8 @@ public enum DesktopPresentation {
         guard listening else { return .starting }
         guard !connected.isEmpty else { return .waiting }
         let line = activity.map { "\($0.text) · \(relativeTime(now.timeIntervalSince($0.at)))" }
-        return .connected(names: connected.joined(separator: ", "), activity: line)
+        let names = connected.count > 2 ? "\(connected.count) téléphones" : connected.joined(separator: ", ")
+        return .connected(names: names, activity: line)
     }
 
     /// "Connecté · associé le 18 nov."

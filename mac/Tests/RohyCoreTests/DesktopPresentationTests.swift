@@ -50,3 +50,36 @@ final class DesktopPresentationTests: XCTestCase {
         XCTAssertEqual(P.footer(computerName: "MacBook-Pro", port: nil), "Visible sur le réseau local comme « MacBook-Pro »")
     }
 }
+
+/// A phone that reconnects must not show up twice, and the header must stay short.
+final class ConnectedPhonesTests: XCTestCase {
+    typealias P = DesktopPresentation
+
+    private func device(_ byte: UInt8, _ name: String) -> TrustedDevice {
+        TrustedDevice(publicKey: Data(repeating: byte, count: 32), name: name, pairedAt: Date(timeIntervalSince1970: 0))
+    }
+
+    func testANewConnectionSupersedesTheOlderOnesOfTheSamePhone() {
+        let galaxy = device(1, "Galaxy"), pixel = device(2, "Pixel")
+        let connections: [(Int, TrustedDevice?)] = [(1, galaxy), (2, pixel), (3, galaxy), (4, nil), (5, galaxy)]
+        XCTAssertEqual(ConnectedPhones.superseded(by: 5, as: galaxy, among: connections).sorted(), [1, 3])
+        XCTAssertEqual(ConnectedPhones.superseded(by: 2, as: pixel, among: connections), [])
+    }
+
+    func testEachPhoneIsListedOnce() {
+        let galaxy = device(1, "Galaxy"), pixel = device(2, "Pixel")
+        XCTAssertEqual(ConnectedPhones.unique([galaxy, pixel, galaxy, galaxy]).map(\.name), ["Galaxy", "Pixel"])
+    }
+
+    func testHeaderNamesTwoPhonesThenCountsThem() {
+        let now = Date(timeIntervalSince1970: 0)
+        XCTAssertEqual(
+            P.header(listening: true, failure: nil, connected: ["Galaxy", "Pixel"], activity: nil, now: now).title,
+            "Connecté à Galaxy, Pixel"
+        )
+        XCTAssertEqual(
+            P.header(listening: true, failure: nil, connected: ["Galaxy", "Pixel", "Huawei"], activity: nil, now: now).title,
+            "Connecté à 3 téléphones"
+        )
+    }
+}

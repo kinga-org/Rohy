@@ -24,7 +24,9 @@ le détail de chaque session de travail est dans un journal daté (`AAAA-MM-JJ.m
 
 ## Releases
 
-- Dernière publiée : **0.3.1**, le 2026-12-03 : correctif, l'envoi dès la copie marche sur les Pixel
+- Dernière publiée : **0.3.2**, le 2026-12-07 : correctif, un téléphone qui se reconnecte n'apparaît
+  qu'une fois dans le menu (Mac, Windows, Linux).
+- Avant : **0.3.1**, le 2026-12-03 : correctif, l'envoi dès la copie marche sur les Pixel
   (Android 14).
 - Avant : **0.3.0** (Android, macOS, Windows, Linux), le 2026-12-03. Contenu : envoi dès la copie (option, phase 13) ; notification
   Android qu'on peut glisser pour la masquer (elle ne revient plus à chaque envoi) ; codes de
@@ -59,6 +61,7 @@ le détail de chaque session de travail est dans un journal daté (`AAAA-MM-JJ.m
 
 ## Journal
 
+- [2026-12-07](2026-12-07.md) — menu du Mac : téléphones en double après les reconnexions, corrigé (0.3.2).
 - [2026-12-04](2026-12-04.md) — phase 15 créée : installateurs et mise à jour continue, gratuit pour l'instant.
 - [2026-12-02](2026-12-02.md) — notification qu'on peut masquer, codes de vérification, releases 0.3.0 et 0.3.1 (envoi dès la copie sur Pixel), POC coller un fichier dans le Finder.
 - [2026-12-01](2026-12-01.md) — comparaison avec CrossPaste ; POC puis vraie fonction « Envoyer dès la copie » (phase 13), validée sur le Samsung ; site enrichi (fonctionnalités et captures, Guide, Confidentialité).

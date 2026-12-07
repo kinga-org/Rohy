@@ -11,6 +11,7 @@ mdns-sd = "0.22.0"
 rohy-core = { version = "0.1.0", path = "../rohy-core" }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "sync", "io-std", "io-util", "time"] }
 tokio-tungstenite = "0.30.0"
+socket2 = { version = "0.6.5", features = ["all"] }
 
 [lints]
 workspace = true
