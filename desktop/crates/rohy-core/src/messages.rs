@@ -45,6 +45,9 @@ pub struct Welcome {
     pub pk: String,
     pub n: String,
     pub status: WelcomeStatus,
+    /// Computer name, for the phone's list when pairing by code (optional, ignored by older phones).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

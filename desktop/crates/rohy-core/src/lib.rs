@@ -22,6 +22,7 @@ pub const MAX_TEXT_BYTES: usize = 1 << 20;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CloseCode {
     InvalidFrame = 4400,
+    WrongCode = 4401,
     Forbidden = 4403,
     UnsupportedVersion = 4426,
 }

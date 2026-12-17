@@ -1,12 +1,13 @@
 //! Real WebSocket round trips against the server, with a phone implemented from rohy-core primitives.
 
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use futures_util::{SinkExt, StreamExt};
 use rohy_core::crypto::{FrameOpener, FrameSealer, Identity, SessionKeys};
 use rohy_core::encoding::{base64url_decode, base64url_encode};
 use rohy_core::messages::{Clip, SecureMessage, Welcome, WelcomeStatus};
+use rohy_core::srp::{SrpClient, Transcript};
 use rohy_core::trusted::{MemoryStore, Registry};
 use rohy_server::{Event, ServerConfig, ServerHandle};
 use tokio::net::TcpStream;
@@ -16,12 +17,20 @@ use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
 
 type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
 
+fn field(text: &str, name: &str) -> Vec<u8> {
+    let value: serde_json::Value = serde_json::from_str(text).unwrap();
+    base64url_decode(value[name].as_str().unwrap()).unwrap()
+}
+
 struct Phone {
     identity: Identity,
     socket: Socket,
     sealer: FrameSealer,
     opener: FrameOpener,
     status: WelcomeStatus,
+    nonce: [u8; 16],
+    server_key: [u8; 32],
+    server_nonce: Vec<u8>,
 }
 
 async fn next(socket: &mut Socket) -> Message {
@@ -62,6 +71,44 @@ impl Phone {
             sealer: FrameSealer::new(&keys.client_to_server),
             opener: FrameOpener::new(&keys.server_to_client),
             status: welcome.status,
+            nonce,
+            server_key: server,
+            server_nonce: base64url_decode(&welcome.n).unwrap(),
+        }
+    }
+
+    /// Short-code pairing; Ok after `paired`, Err(close code) when the computer refuses.
+    async fn pair_with_code(&mut self, code: &str) -> Result<(), u16> {
+        let client = SrpClient::new(code, rohy_core::random_bytes());
+        let start = format!(
+            r#"{{"t":"srp-start","A":"{}"}}"#,
+            base64url_encode(&client.public_a())
+        );
+        self.socket.send(Message::text(start)).await.unwrap();
+        let challenge = self.text().await?;
+        let client_key = self.identity.public_key();
+        let t = Transcript {
+            client_key: &client_key,
+            server_key: &self.server_key,
+            client_nonce: &self.nonce,
+            server_nonce: &self.server_nonce,
+        };
+        let (m1, m2) = client
+            .proof(&field(&challenge, "s"), &field(&challenge, "B"), &t)
+            .unwrap();
+        let proof = format!(r#"{{"t":"srp-proof","m":"{}"}}"#, base64url_encode(&m1));
+        self.socket.send(Message::text(proof)).await.unwrap();
+        let ok = self.text().await?;
+        assert_eq!(field(&ok, "m"), m2);
+        assert!(matches!(self.receive().await, SecureMessage::Paired { .. }));
+        Ok(())
+    }
+
+    async fn text(&mut self) -> Result<String, u16> {
+        match next(&mut self.socket).await {
+            Message::Text(text) => Ok(text.to_string()),
+            Message::Close(Some(frame)) => Err(u16::from(frame.code)),
+            other => panic!("unexpected {other:?}"),
         }
     }
 
@@ -223,4 +270,45 @@ async fn a_phone_that_reconnects_replaces_its_old_connection() {
     if let Some(Ok(Message::Close(Some(frame)))) = closed {
         assert_ne!(u16::from(frame.code), 4403);
     }
+}
+
+#[tokio::test]
+async fn a_phone_pairs_with_the_code() {
+    let (server, registry, mut events) = server().await;
+    registry
+        .pairing
+        .lock()
+        .unwrap()
+        .code
+        .open_with("482913", Instant::now());
+    let mut phone = Phone::connect(server.port(), Identity::generate()).await;
+    assert_eq!(phone.status, WelcomeStatus::Pairing);
+    phone.pair_with_code("482913").await.unwrap();
+    let Event::Paired(device) = event(&mut events).await else {
+        panic!("expected paired")
+    };
+    assert_eq!(device.public_key, phone.identity.public_key());
+}
+
+#[tokio::test]
+async fn two_phones_share_three_tries() {
+    let (server, registry, _events) = server().await;
+    registry
+        .pairing
+        .lock()
+        .unwrap()
+        .code
+        .open_with("482913", Instant::now());
+    for _ in 0..2 {
+        let mut phone = Phone::connect(server.port(), Identity::generate()).await;
+        assert_eq!(phone.pair_with_code("111111").await, Err(4401));
+    }
+    let mut other = Phone::connect(server.port(), Identity::generate()).await;
+    assert_eq!(other.pair_with_code("222222").await, Err(4401));
+    let mut late = Phone::connect(server.port(), Identity::generate()).await;
+    assert_eq!(
+        late.pair_with_code("482913").await,
+        Err(4401),
+        "three tries used: the code changed"
+    );
 }
