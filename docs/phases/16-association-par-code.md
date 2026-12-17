@@ -56,6 +56,47 @@ pas du code court.
   fermée, l'ordinateur refuse toute association par code.
 - Le code n'apparaît jamais dans les journaux.
 
+## Approches étudiées (2026-12-17)
+- **SRP-6a, une implémentation par app** (choisie par le propriétaire) : calcul sur grands entiers
+  seulement. Kotlin `java.math.BigInteger`, Rust `num-bigint`, Swift paquet `BigInt` (attaswift, sans
+  code compilé à part, première dépendance de l'app Mac). Vecteurs de test communs dans
+  `protocol/test-vectors.json` pour garantir que les trois donnent les mêmes valeurs.
+- Rust partagé (SPAKE2 dans `rohy-core`, appelé depuis Swift et Android) : un seul code, mais Rust dans
+  la construction Mac et Android (NDK). Écarté : trop de plomberie pour environ 200 lignes.
+- SPAKE2 / CPace en natif : CryptoKit ne fait pas l'arithmétique de points. Écarté.
+- Engagements simples (hash du code) : un intermédiaire retrouve le code hors ligne puis s'associe à
+  l'ordinateur. Écarté.
+
+## Conception
+
+### Protocole (extension de la v1, compatible)
+- `welcome` gagne un champ facultatif `name` (nom de l'ordinateur), pour la liste du téléphone.
+  Les anciens téléphones l'ignorent.
+- Après un `welcome` au statut `pairing`, le téléphone qui a un code envoie, en trames **texte** :
+  1. `{"t":"srp-start","A":"<PAD(A)>"}`
+  2. ordinateur : `{"t":"srp-challenge","s":"<sel 16 o>","B":"<PAD(B)>"}` (un essai compté ici)
+  3. `{"t":"srp-proof","m":"<M1 32 o>"}`
+  4. ordinateur : `{"t":"srp-ok","m":"<M2 32 o>"}`, puis le message chiffré `paired` habituel.
+     Code faux : fermeture `4401`.
+- Le téléphone n'enregistre la clé de l'ordinateur qu'après avoir vérifié `M2`.
+
+### SRP-6a
+- Groupe RFC 5054 de 3072 bits, `g = 5`, `H = SHA-256`, identité `I = "rohy"`, mot de passe = les 6
+  chiffres en ASCII. `PAD` = 384 octets gros-boutiste.
+- `x = H(s ‖ H("rohy:" ‖ code))`, `v = g^x`, `k = H(N ‖ PAD(g))`, `u = H(PAD(A) ‖ PAD(B))`,
+  `a`, `b` : 32 octets aléatoires.
+- `K = H(PAD(S))`.
+- `M1 = HMAC-SHA256(K, "rohy/v1 srp client" ‖ pk_c ‖ pk_s ‖ n_c ‖ n_s ‖ PAD(A) ‖ PAD(B))`,
+  `M2 = HMAC-SHA256(K, "rohy/v1 srp server" ‖ pk_c ‖ pk_s ‖ n_c ‖ n_s ‖ PAD(A) ‖ PAD(B) ‖ M1)`.
+  Les clés X25519 et les nonces dans `M1`/`M2` empêchent un intermédiaire de substituer sa clé.
+- Refus : `A mod N = 0`, `B mod N = 0`, `u = 0`, valeur qui n'a pas 384 octets.
+
+### Recherche de l'ordinateur
+- Candidats : hôtes trouvés par Bonjour en 2 s, sinon le /24 du téléphone (port `47823`, connexion
+  TCP 300 ms, 64 en parallèle). Choix : /24 seulement, même sur un réseau plus grand.
+- Chaque candidat est sondé : `hello`, lecture du `welcome`, fermeture. Seuls les ordinateurs dont la
+  fenêtre d'association est ouverte (`pairing`) sont listés, avec `name`.
+
 ## Dépendances
 Phase 02 (appairage et chiffrement), phase 07 (cœur Rust, serveur du bureau), phase 08 (app de
 bureau). À coordonner avec la phase 09 (plusieurs ordinateurs), qui touche aussi l'association.
