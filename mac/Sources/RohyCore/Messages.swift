@@ -28,12 +28,15 @@ public struct Welcome: Codable, Equatable, Sendable {
     public let pk: String
     public let n: String
     public let status: Status
+    /// Computer name, for the phone's list when pairing by code (optional, ignored by older phones).
+    public let name: String?
 
-    public init(v: Int = RohyProtocol.version, pk: String, n: String, status: Status) {
+    public init(v: Int = RohyProtocol.version, pk: String, n: String, status: Status, name: String? = nil) {
         self.v = v
         self.pk = pk
         self.n = n
         self.status = status
+        self.name = name
     }
 }
 

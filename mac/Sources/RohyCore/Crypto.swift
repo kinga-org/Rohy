@@ -16,6 +16,7 @@ public enum RohyProtocol {
 
 public enum CloseCode: UInt16, Sendable {
     case invalidFrame = 4400
+    case wrongCode = 4401
     case forbidden = 4403
     case unsupportedVersion = 4426
 }

@@ -17,6 +17,6 @@ let package = Package(
         .target(name: "RohyServer", dependencies: ["RohyCore"], swiftSettings: [.swiftLanguageMode(.v5)]),
         .executableTarget(name: "Rohy", dependencies: ["RohyCore", "RohyServer"], swiftSettings: [.swiftLanguageMode(.v5)]),
         .executableTarget(name: "rohy-harness", dependencies: ["RohyCore", "RohyServer"], swiftSettings: [.swiftLanguageMode(.v5)]),
-        .testTarget(name: "RohyCoreTests", dependencies: ["RohyCore"], swiftSettings: [.swiftLanguageMode(.v5)]),
+        .testTarget(name: "RohyCoreTests", dependencies: ["RohyCore", .product(name: "BigInt", package: "BigInt")], swiftSettings: [.swiftLanguageMode(.v5)]),
     ]
 )
