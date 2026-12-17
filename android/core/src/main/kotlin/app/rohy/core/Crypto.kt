@@ -29,6 +29,7 @@ object RohyProtocol {
 
 enum class CloseCode(val code: Int) {
     INVALID_FRAME(4400),
+    WRONG_CODE(4401),
     FORBIDDEN(4403),
     UNSUPPORTED_VERSION(4426),
 }

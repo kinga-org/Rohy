@@ -5,7 +5,12 @@ sealed class ClientAction {
     data class SendText(val text: String) : ClientAction()
     class SendBinary(val bytes: ByteArray) : ClientAction()
     data class Close(val code: CloseCode) : ClientAction()
-    data class Paired(val macName: String) : ClientAction()
+    /** Pairing confirmed by the computer; [macPublicKey] is the key to store (learned and proven when pairing by code). */
+    class Paired(val macName: String, val macPublicKey: ByteArray) : ClientAction() {
+        override fun equals(other: Any?) = other is Paired && macName == other.macName && macPublicKey.contentEquals(other.macPublicKey)
+        override fun hashCode() = 31 * macName.hashCode() + macPublicKey.contentHashCode()
+        override fun toString() = "Paired($macName)"
+    }
     data object Ready : ClientAction()
     data class Received(val clip: Clip) : ClientAction()
 }
@@ -14,20 +19,33 @@ sealed class ClientAction {
  * Phone side of one connection, without networking (see docs/protocol.md).
  * Clips sent before the session is ready are queued and flushed once it is.
  * Not thread-safe: callers serialize access.
+ *
+ * Pairing by code: [macPublicKey] is null and [pairingCode] set; the computer's key comes from `welcome`
+ * and is trusted only once its SRP proof (M2) checks out.
  */
 class ClientSession(
     private val identity: Identity,
-    private val macPublicKey: ByteArray,
+    private val macPublicKey: ByteArray?,
     private val deviceName: String,
     private val pairingToken: ByteArray? = null,
     private val clientNonce: ByteArray = Random.bytes(RohyProtocol.NONCE_LENGTH),
+    private val pairingCode: String? = null,
+    private val srpSecret: ByteArray = Random.bytes(32),
 ) {
+    init {
+        require(macPublicKey != null || pairingCode != null) { "the computer key is needed unless pairing by code" }
+    }
+
     private class Channel(val sealer: FrameSealer, val opener: FrameOpener)
+
+    private class CodeExchange(val channel: Channel, val macKey: ByteArray, val transcript: SrpTranscript, val client: SrpClient)
 
     private sealed class State {
         data object New : State()
         data object AwaitingWelcome : State()
-        class AwaitingPaired(val channel: Channel) : State()
+        class AwaitingChallenge(val srp: CodeExchange) : State()
+        class AwaitingOk(val srp: CodeExchange, val expected: ByteArray) : State()
+        class AwaitingPaired(val channel: Channel, val macKey: ByteArray) : State()
         class Ready(val channel: Channel) : State()
         data object Closed : State()
     }
@@ -45,30 +63,59 @@ class ClientSession(
         return listOf(ClientAction.SendText(json.encodeToString(Hello.serializer(), hello)))
     }
 
-    fun receiveText(text: String): List<ClientAction> {
-        if (state != State.AwaitingWelcome) return fail(CloseCode.INVALID_FRAME)
+    fun receiveText(text: String): List<ClientAction> = when (val current = state) {
+        State.AwaitingWelcome -> welcome(text)
+        is State.AwaitingChallenge -> challenge(current.srp, text)
+        is State.AwaitingOk -> confirmed(current, text)
+        else -> fail(CloseCode.INVALID_FRAME)
+    }
+
+    private fun welcome(text: String): List<ClientAction> {
         val welcome = runCatching { json.decodeFromString(Welcome.serializer(), text) }.getOrNull()
             ?.takeIf { it.t == "welcome" } ?: return fail(CloseCode.INVALID_FRAME)
         if (welcome.v != RohyProtocol.VERSION) return fail(CloseCode.UNSUPPORTED_VERSION)
-        val serverKey = Base64Url.decode(welcome.pk)
-        if (serverKey == null || !serverKey.contentEquals(macPublicKey)) return fail(CloseCode.FORBIDDEN)
+        val serverKey = Base64Url.decode(welcome.pk)?.takeIf { it.size == 32 } ?: return fail(CloseCode.FORBIDDEN)
+        if (macPublicKey != null && !serverKey.contentEquals(macPublicKey)) return fail(CloseCode.FORBIDDEN)
         val serverNonce = Base64Url.decode(welcome.n)?.takeIf { it.size == RohyProtocol.NONCE_LENGTH }
             ?: return fail(CloseCode.INVALID_FRAME)
 
-        val keys = SessionKeys.derive(identity, macPublicKey, clientNonce, serverNonce)
+        val keys = SessionKeys.derive(identity, serverKey, clientNonce, serverNonce)
         val channel = Channel(FrameSealer(keys.clientToServer), FrameOpener(keys.serverToClient))
         return when (welcome.status) {
-            Welcome.TRUSTED -> {
+            // Pairing by code: a "trusted" answer would skip the proof of the computer's key.
+            Welcome.TRUSTED -> if (macPublicKey == null) fail(CloseCode.FORBIDDEN) else {
                 state = State.Ready(channel)
                 listOf(ClientAction.Ready) + flush(channel)
             }
-            Welcome.PAIRING -> {
-                val token = pairingToken ?: return fail(CloseCode.FORBIDDEN)
-                state = State.AwaitingPaired(channel)
-                listOf(seal(channel, SecureMessage.Pair(token)))
+            Welcome.PAIRING -> when {
+                pairingCode != null -> {
+                    val client = SrpClient(pairingCode, srpSecret)
+                    val transcript = SrpTranscript(identity.publicKey, serverKey, clientNonce, serverNonce)
+                    state = State.AwaitingChallenge(CodeExchange(channel, serverKey, transcript, client))
+                    listOf(ClientAction.SendText(SrpMessages.start(client.publicA)))
+                }
+                pairingToken != null -> {
+                    state = State.AwaitingPaired(channel, serverKey)
+                    listOf(seal(channel, SecureMessage.Pair(pairingToken)))
+                }
+                else -> fail(CloseCode.FORBIDDEN)
             }
             else -> fail(CloseCode.INVALID_FRAME)
         }
+    }
+
+    private fun challenge(srp: CodeExchange, text: String): List<ClientAction> {
+        val (salt, b) = SrpMessages.read(text, "srp-challenge", "s", "B") ?: return fail(CloseCode.INVALID_FRAME)
+        val (m1, m2) = srp.client.proof(salt, b, srp.transcript) ?: return fail(CloseCode.INVALID_FRAME)
+        state = State.AwaitingOk(srp, m2)
+        return listOf(ClientAction.SendText(SrpMessages.proof(m1)))
+    }
+
+    private fun confirmed(current: State.AwaitingOk, text: String): List<ClientAction> {
+        val (m2) = SrpMessages.read(text, "srp-ok", "m") ?: return fail(CloseCode.INVALID_FRAME)
+        if (!java.security.MessageDigest.isEqual(m2, current.expected)) return fail(CloseCode.FORBIDDEN)
+        state = State.AwaitingPaired(current.srp.channel, current.srp.macKey)
+        return emptyList()
     }
 
     fun receiveBinary(frame: ByteArray): List<ClientAction> {
@@ -83,7 +130,7 @@ class ClientSession(
         return when {
             current is State.AwaitingPaired && message is SecureMessage.Paired -> {
                 state = State.Ready(channel)
-                listOf(ClientAction.Paired(message.name), ClientAction.Ready) + flush(channel)
+                listOf(ClientAction.Paired(message.name, current.macKey), ClientAction.Ready) + flush(channel)
             }
             current is State.Ready && message is SecureMessage.ClipMessage -> listOf(ClientAction.Received(message.clip))
             current is State.Ready && message is SecureMessage.Ping -> listOf(seal(channel, SecureMessage.Pong))

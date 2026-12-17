@@ -16,11 +16,13 @@ import java.util.concurrent.TimeUnit
 class InteropTest {
     private class Recorder : RohyClient.Listener {
         val paired = LinkedBlockingQueue<String>()
+        val pairedKeys = LinkedBlockingQueue<ByteArray>()
         val ready = CountDownLatch(1)
         val clips = LinkedBlockingQueue<Clip>()
         val closed = LinkedBlockingQueue<String>()
 
-        override fun onPaired(macName: String) {
+        override fun onPaired(macName: String, macPublicKey: ByteArray) {
+            pairedKeys.add(macPublicKey)
             paired.add(macName)
         }
 
@@ -81,14 +83,53 @@ class InteropTest {
             assertEquals("reconnecté", output.expect("RECEIVED "))
             again.close()
 
-            // A stranger without token is rejected.
+            // A stranger without token or code never gets in. While the pairing window is open the computer
+            // answers `welcome` (a phone may pair by code), so the phone itself closes: the close code depends
+            // on the server echoing it.
             val stranger = Recorder()
             RohyClient(ClientSession(Identity.generate(), payload.publicKey, "Intrus"), stranger)
                 .connect(payload.hosts.first(), payload.port)
-            assertEquals("4403", stranger.closed.poll(10, TimeUnit.SECONDS)?.substringBefore(' '))
+            assertNotNull(stranger.closed.poll(10, TimeUnit.SECONDS))
             assertEquals("never ready", 1L, stranger.ready.count)
         } finally {
             process.destroy()
         }
+    }
+
+    private fun withHarness(vararg arguments: String, block: (BufferedReader, PairingPayload) -> Unit) {
+        val harness = System.getenv("ROHY_HARNESS")
+        assumeTrue("ROHY_HARNESS not set", !harness.isNullOrEmpty())
+        val process = ProcessBuilder(listOf(harness) + arguments).redirectErrorStream(true).start()
+        try {
+            val output = process.inputStream.bufferedReader()
+            block(output, requireNotNull(PairingPayload.parse(output.expect("READY "))))
+        } finally {
+            process.destroy()
+        }
+    }
+
+    @Test
+    fun pairsWithCodeAgainstSwiftServer() = withHarness("--code", "482913") { output, payload ->
+        val probe = Probe.probe("127.0.0.1", payload.port, Identity.generate())
+        assertEquals("Rohy harness", probe?.name)
+        assertEquals(payload.publicKey.toList(), probe?.publicKey?.toList())
+
+        val recorder = Recorder()
+        val client = RohyClient(ClientSession(Identity.generate(), null, "Kotlin code", pairingCode = "482913"), recorder)
+        client.connect("127.0.0.1", payload.port)
+        assertEquals("Rohy harness", recorder.paired.poll(10, TimeUnit.SECONDS))
+        assertEquals(payload.publicKey.toList(), recorder.pairedKeys.poll(1, TimeUnit.SECONDS)?.toList())
+        assertEquals(true, recorder.ready.await(5, TimeUnit.SECONDS))
+        assertEquals("Kotlin code", output.expect("PAIRED "))
+        client.close()
+    }
+
+    @Test
+    fun wrongCodeAgainstSwiftServer() = withHarness("--code", "482913") { _, payload ->
+        val recorder = Recorder()
+        RohyClient(ClientSession(Identity.generate(), null, "Kotlin code", pairingCode = "000000"), recorder)
+            .connect("127.0.0.1", payload.port)
+        assertEquals("4401", recorder.closed.poll(10, TimeUnit.SECONDS)?.substringBefore(' '))
+        assertEquals(null, recorder.paired.poll(0, TimeUnit.SECONDS))
     }
 }

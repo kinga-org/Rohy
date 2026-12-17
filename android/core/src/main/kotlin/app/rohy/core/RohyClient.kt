@@ -19,7 +19,7 @@ class RohyClient(
     private val http: OkHttpClient = defaultHttpClient,
 ) {
     interface Listener {
-        fun onPaired(macName: String) {}
+        fun onPaired(macName: String, macPublicKey: ByteArray) {}
         fun onReady() {}
         fun onClip(clip: Clip) {}
         fun onClosed(code: Int?, reason: String) {}
@@ -69,7 +69,7 @@ class RohyClient(
                 is ClientAction.SendText -> webSocket.send(action.text)
                 is ClientAction.SendBinary -> webSocket.send(action.bytes.toByteString())
                 is ClientAction.Close -> webSocket.close(action.code.code, null)
-                is ClientAction.Paired -> listener.onPaired(action.macName)
+                is ClientAction.Paired -> listener.onPaired(action.macName, action.macPublicKey)
                 ClientAction.Ready -> listener.onReady()
                 is ClientAction.Received -> listener.onClip(action.clip)
             }

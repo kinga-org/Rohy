@@ -2,6 +2,7 @@
 //! tested against it. Same stdio protocol as the Swift harness:
 //!   stdout: "READY <pairing uri>", "PAIRED <name>", "RECEIVED <text>"
 //!   stdin:  "SEND <text>"
+//!   arguments: "--code <6 digits>" fixes the short pairing code
 
 use std::sync::Arc;
 
@@ -18,6 +19,19 @@ async fn main() -> std::io::Result<()> {
     let identity = Arc::new(Identity::generate());
     let registry = Arc::new(Registry::new(MemoryStore::default()));
     let token = registry.pairing.lock().expect("pairing lock").open();
+    let arguments: Vec<String> = std::env::args().collect();
+    if let Some(code) = arguments
+        .iter()
+        .position(|argument| argument == "--code")
+        .and_then(|index| arguments.get(index + 1))
+    {
+        registry
+            .pairing
+            .lock()
+            .expect("pairing lock")
+            .code
+            .open_with(code, std::time::Instant::now());
+    }
     let config = ServerConfig {
         identity: identity.clone(),
         name: "Rohy harness".into(),
