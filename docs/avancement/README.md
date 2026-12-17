@@ -21,6 +21,7 @@ le détail de chaque session de travail est dans un journal daté (`AAAA-MM-JJ.m
 | [12 — Site vitrine `rohy.kingalabs.com`](../phases/12-site-vitrine.md) | En ligne ; Guide, Confidentialité et captures en ligne (PR #32, déployé le 2026-12-01) | Envoi des fichiers dans R2 depuis le workflow de release |
 | [13 — Envoi dès la copie](../phases/13-envoi-a-la-copie.md) | Terminée | — |
 | [15 — Installation et mises à jour](../phases/15-installation-mises-a-jour.md) | À faire | Tout : `.msi`, Homebrew, `.deb` / AppImage, mise à jour continue (gratuit, sans signature Apple ni Windows payante) |
+| [16 — Association par code court](../phases/16-association-par-code.md) | À faire | Tout : code de 6 chiffres à taper sur le téléphone (PAKE), ordinateur trouvé par Bonjour puis balayage du réseau ; remplace copier / coller le code |
 
 ## Releases
 
@@ -57,8 +58,11 @@ le détail de chaque session de travail est dans un journal daté (`AAAA-MM-JJ.m
 6. Phase 09 : plusieurs ordinateurs par téléphone.
 7. Phase 05 : prototype des codes de vérification.
 8. Clé de signature Android définitive (fin des réinstallations à chaque version).
+9. Phase 16 : association par code court (avec la phase 09, qui touche aussi l'association).
 
 ## Journal
+
+- [2026-12-17](2026-12-17.md) — phase 16 créée : association par code court à la place de copier / coller le code.
 
 - [2026-12-07](2026-12-07.md) — menu du Mac : téléphones en double après les reconnexions, corrigé (0.3.2).
 - [2026-12-04](2026-12-04.md) — phase 15 créée : installateurs et mise à jour continue, gratuit pour l'instant.
