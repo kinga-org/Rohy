@@ -78,3 +78,39 @@ fn frames_match_vectors() {
         assert!(SecureMessage::decode(&opened).is_some());
     }
 }
+
+fn srp_transcript(v: &Value) -> (Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>) {
+    (
+        bytes(v, "client_public"),
+        bytes(v, "server_public"),
+        bytes(v, "client_nonce"),
+        bytes(v, "server_nonce"),
+    )
+}
+
+#[test]
+fn srp_matches_vectors() {
+    use rohy_core::srp::{SrpClient, SrpServer, Transcript, verifier};
+    let v = vectors();
+    let s = &v["srp"];
+    let code = s["code"].as_str().unwrap();
+    let salt = bytes(s, "salt");
+    let (ck, sk, cn, sn) = srp_transcript(&v);
+    let t = Transcript {
+        client_key: &ck,
+        server_key: &sk,
+        client_nonce: &cn,
+        server_nonce: &sn,
+    };
+
+    let v_bytes = verifier(code, &salt);
+    assert_eq!(hex_encode(&v_bytes), s["verifier"].as_str().unwrap());
+    let client = SrpClient::new(code, key(s, "a"));
+    let server = SrpServer::new(&v_bytes, key(s, "b"));
+    assert_eq!(hex_encode(&client.public_a()), s["A"].as_str().unwrap());
+    assert_eq!(hex_encode(&server.public_b()), s["B"].as_str().unwrap());
+    let (m1, m2) = client.proof(&salt, &server.public_b(), &t).unwrap();
+    assert_eq!(hex_encode(&m1), s["M1"].as_str().unwrap());
+    assert_eq!(hex_encode(&m2), s["M2"].as_str().unwrap());
+    assert_eq!(server.verify(&client.public_a(), &m1, &t).unwrap(), m2);
+}

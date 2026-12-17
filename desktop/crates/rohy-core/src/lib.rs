@@ -7,6 +7,7 @@ pub mod messages;
 pub mod pairing;
 pub mod policy;
 pub mod session;
+pub mod srp;
 pub mod trusted;
 
 pub const VERSION: u32 = 1;
@@ -21,6 +22,7 @@ pub const MAX_TEXT_BYTES: usize = 1 << 20;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CloseCode {
     InvalidFrame = 4400,
+    WrongCode = 4401,
     Forbidden = 4403,
     UnsupportedVersion = 4426,
 }

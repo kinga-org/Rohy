@@ -1,6 +1,8 @@
 package app.rohy.core
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.Json
 import java.net.URLDecoder
 import java.net.URLEncoder
@@ -16,10 +18,32 @@ internal val json = Json {
 data class Hello(val t: String = "hello", val v: Int = RohyProtocol.VERSION, val pk: String, val n: String, val name: String)
 
 @Serializable
-data class Welcome(val t: String = "welcome", val v: Int = RohyProtocol.VERSION, val pk: String, val n: String, val status: String) {
+data class Welcome(
+    val t: String = "welcome",
+    val v: Int = RohyProtocol.VERSION,
+    val pk: String,
+    val n: String,
+    val status: String,
+    /** Computer name, sent by computers that support pairing by code. */
+    val name: String? = null,
+) {
     companion object {
         const val TRUSTED = "trusted"
         const val PAIRING = "pairing"
+    }
+}
+
+/** Short-code pairing messages, in text frames (docs/protocol.md, "Appairage par code"). */
+internal object SrpMessages {
+    fun start(publicA: ByteArray) = """{"t":"srp-start","A":"${Base64Url.encode(publicA)}"}"""
+
+    fun proof(m1: ByteArray) = """{"t":"srp-proof","m":"${Base64Url.encode(m1)}"}"""
+
+    /** Base64url fields of a computer message of type [tag] (srp-challenge: s, B; srp-ok: m); null if any is missing. */
+    fun read(text: String, tag: String, vararg names: String): List<ByteArray>? {
+        val message = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
+        if ((message["t"] as? JsonPrimitive)?.content != tag) return null
+        return names.map { name -> (message[name] as? JsonPrimitive)?.content?.let(Base64Url::decode) ?: return null }
     }
 }
 

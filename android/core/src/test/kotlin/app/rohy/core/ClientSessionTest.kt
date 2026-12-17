@@ -49,7 +49,7 @@ class ClientSessionTest {
         assertFalse(session.isReady)
 
         val paired = session.receiveBinary(mac.seal(SecureMessage.Paired("MacBook")))
-        assertEquals(ClientAction.Paired("MacBook"), paired[0])
+        assertEquals(ClientAction.Paired("MacBook", mac.identity.publicKey), paired[0])
         assertEquals(ClientAction.Ready, paired[1])
         assertEquals(SecureMessage.ClipMessage(Clip("q", "en attente")), mac.open(paired[2]))
         assertTrue(session.isReady)
@@ -144,5 +144,153 @@ class ClientSessionTest {
         session.send(Clip("k", "kept"))
         assertEquals(listOf(Clip("k", "kept")), session.drainPending())
         assertTrue(session.drainPending().isEmpty())
+    }
+
+}
+
+/** Short-code pairing, driven with the shared vectors (the Mac side of SRP is Swift / Rust). */
+class CodePairingClientTest {
+    private val vectors = kotlinx.serialization.json.Json.parseToJsonElement(
+        java.io.File(System.getProperty("rohy.vectors")).readText(),
+    ).let { it as kotlinx.serialization.json.JsonObject }
+    private val srp = vectors.getValue("srp") as kotlinx.serialization.json.JsonObject
+
+    private fun value(source: kotlinx.serialization.json.JsonObject, name: String) =
+        (source.getValue(name) as kotlinx.serialization.json.JsonPrimitive).content
+
+    private fun hex(source: kotlinx.serialization.json.JsonObject, name: String) = Hex.decode(value(source, name))!!
+
+    private fun b64(source: kotlinx.serialization.json.JsonObject, name: String) = Base64Url.encode(hex(source, name))
+
+    private fun session() = ClientSession(
+        identity = Identity(hex(vectors, "client_private")),
+        macPublicKey = null,
+        deviceName = "Galaxy",
+        pairingCode = value(srp, "code"),
+        clientNonce = hex(vectors, "client_nonce"),
+        srpSecret = hex(srp, "a"),
+    )
+
+    private fun welcome(status: String = Welcome.PAIRING) = json.encodeToString(
+        Welcome.serializer(),
+        Welcome(pk = b64(vectors, "server_public"), n = b64(vectors, "server_nonce"), status = status, name = "MacBook"),
+    )
+
+    private val challenge get() = """{"t":"srp-challenge","s":"${b64(srp, "salt")}","B":"${b64(srp, "B")}"}"""
+
+    private fun pairedFrame(): ByteArray {
+        val frames = vectors.getValue("frames") as kotlinx.serialization.json.JsonArray
+        val frame = frames.map { it as kotlinx.serialization.json.JsonObject }
+            .first { value(it, "direction") == "s2c" && value(it, "plaintext").contains("paired") }
+        return hex(frame, "frame")
+    }
+
+    private fun sentText(actions: List<ClientAction>) = (actions.single() as ClientAction.SendText).text
+
+    @Test
+    fun pairsWithCode() {
+        val session = session()
+        session.hello()
+        val start = sentText(session.receiveText(welcome()))
+        assertEquals("""{"t":"srp-start","A":"${b64(srp, "A")}"}""", start)
+        val proof = sentText(session.receiveText(challenge))
+        assertEquals("""{"t":"srp-proof","m":"${b64(srp, "M1")}"}""", proof)
+        assertTrue(session.receiveText("""{"t":"srp-ok","m":"${b64(srp, "M2")}"}""").isEmpty())
+        val actions = session.receiveBinary(pairedFrame())
+        assertEquals(ClientAction.Paired("MacBook de test", hex(vectors, "server_public")), actions[0])
+        assertEquals(ClientAction.Ready, actions[1])
+        assertTrue(session.isReady)
+    }
+
+    @Test
+    fun badServerProofCloses() {
+        val session = session()
+        session.hello()
+        session.receiveText(welcome())
+        session.receiveText(challenge)
+        val wrong = Base64Url.encode(ByteArray(32))
+        assertEquals(listOf(ClientAction.Close(CloseCode.FORBIDDEN)), session.receiveText("""{"t":"srp-ok","m":"$wrong"}"""))
+        assertTrue(session.isClosed)
+    }
+
+    @Test
+    fun unprovenTrustedWelcomeIsRefused() {
+        val session = session()
+        session.hello()
+        assertEquals(listOf(ClientAction.Close(CloseCode.FORBIDDEN)), session.receiveText(welcome(Welcome.TRUSTED)))
+    }
+
+    @Test
+    fun invalidChallengeCloses() {
+        for (bad in listOf("""{"t":"srp-ok","m":"AA"}""", """{"t":"srp-challenge","s":"AA","B":"AA"}""", "nope")) {
+            val session = session()
+            session.hello()
+            session.receiveText(welcome())
+            assertEquals(bad, listOf(ClientAction.Close(CloseCode.INVALID_FRAME)), session.receiveText(bad))
+        }
+        val early = session()
+        early.hello()
+        early.receiveText(welcome())
+        assertEquals(listOf(ClientAction.Close(CloseCode.INVALID_FRAME)), early.receiveBinary(pairedFrame()))
+    }
+
+    @Test
+    fun codeOrKeyIsRequired() {
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            ClientSession(Identity.generate(), null, "Galaxy")
+        }
+    }
+
+    @Test
+    fun invalidServerBCloses() {
+        val session = session()
+        session.hello()
+        session.receiveText(welcome())
+        val zero = Base64Url.encode(ByteArray(Srp.ELEMENT_LENGTH))
+        assertEquals(
+            listOf(ClientAction.Close(CloseCode.INVALID_FRAME)),
+            session.receiveText("""{"t":"srp-challenge","s":"${b64(srp, "salt")}","B":"$zero"}"""),
+        )
+    }
+
+    @Test
+    fun malformedOkCloses() {
+        for (bad in listOf("""{"t":"srp-ok"}""", """{"t":"srp-challenge","m":"AA"}""", "[]")) {
+            val session = session()
+            session.hello()
+            session.receiveText(welcome())
+            session.receiveText(challenge)
+            assertEquals(bad, listOf(ClientAction.Close(CloseCode.INVALID_FRAME)), session.receiveText(bad))
+        }
+    }
+
+    @Test
+    fun noTokenNoCodeIsForbidden() {
+        val mac = Identity(hex(vectors, "server_private"))
+        val session = ClientSession(Identity(hex(vectors, "client_private")), mac.publicKey, "Galaxy")
+        session.hello()
+        assertEquals(listOf(ClientAction.Close(CloseCode.FORBIDDEN)), session.receiveText(welcome()))
+        val badKey = ClientSession(Identity.generate(), null, "Galaxy", pairingCode = "1")
+        badKey.hello()
+        val shortKey = """{"t":"welcome","v":1,"pk":"AAAA","n":"${b64(vectors, "server_nonce")}","status":"pairing"}"""
+        assertEquals(listOf(ClientAction.Close(CloseCode.FORBIDDEN)), badKey.receiveText(shortKey))
+    }
+
+    @Test
+    fun pairedActionComparesKeys() {
+        val key = ByteArray(32) { 1 }
+        assertEquals(ClientAction.Paired("A", key), ClientAction.Paired("A", key.copyOf()))
+        assertTrue(ClientAction.Paired("A", key) != ClientAction.Paired("A", ByteArray(32)))
+        assertTrue(ClientAction.Paired("A", key) != ClientAction.Paired("B", key))
+        assertTrue(ClientAction.Paired("A", key).equals("A").not())
+        assertEquals(ClientAction.Paired("A", key).hashCode(), ClientAction.Paired("A", key.copyOf()).hashCode())
+        assertEquals("Paired(A)", ClientAction.Paired("A", key).toString())
+    }
+
+    @Test
+    fun welcomeNameIsOptional() {
+        val welcome = json.decodeFromString(Welcome.serializer(), """{"t":"welcome","v":1,"pk":"AA","n":"AA","status":"pairing"}""")
+        assertEquals(null, welcome.name)
+        assertEquals(4401, CloseCode.WRONG_CODE.code)
     }
 }

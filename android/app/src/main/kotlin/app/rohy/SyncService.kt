@@ -194,7 +194,7 @@ class SyncService : Service() {
         val session = ClientSession(storage.identity(), mac.publicKey, Build.MODEL, pairingToken)
         while (outbox.isNotEmpty()) session.send(outbox.removeFirst())
         val newClient = RohyClient(session, object : RohyClient.Listener {
-            override fun onPaired(macName: String) {
+            override fun onPaired(macName: String, macPublicKey: ByteArray) {
                 executor.execute { pairingToken = null }
             }
 

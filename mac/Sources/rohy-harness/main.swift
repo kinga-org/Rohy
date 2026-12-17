@@ -7,6 +7,7 @@ import RohyServer
 // can be tested against it (scripts/check-interop.sh). Protocol on stdio:
 //   stdout: "READY <pairing uri>", "PAIRED <name>", "RECEIVED <text>"
 //   stdin:  "SEND <text>"
+//   arguments: "--code <6 digits>" fixes the short pairing code
 setvbuf(stdout, nil, _IOLBF, 0)
 
 final class Harness: SyncServerDelegate {
@@ -20,6 +21,10 @@ final class Harness: SyncServerDelegate {
         case .listening(let port):
             let payload = PairingPayload(publicKey: identity.publicKey.rawRepresentation, token: pairing.open(),
                                          name: "Rohy harness", hosts: ["127.0.0.1"], port: port)
+            // `--code 482913`: fixed short pairing code, for the Kotlin code-pairing interop test.
+            if let index = CommandLine.arguments.firstIndex(of: "--code"), index + 1 < CommandLine.arguments.count {
+                pairing.code.open(code: CommandLine.arguments[index + 1])
+            }
             print("READY \(payload.uri)")
         case .failed(let message):
             print("FAILED \(message)")

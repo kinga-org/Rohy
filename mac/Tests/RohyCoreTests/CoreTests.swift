@@ -124,13 +124,16 @@ final class PairingTests: XCTestCase {
         window.open()
         XCTAssertTrue(window.isOpen)
         XCTAssertTrue(window.consume(Data(repeating: 9, count: 32)))
-        XCTAssertFalse(window.isOpen)
+        XCTAssertNil(window.token)
         window.open()
         XCTAssertFalse(window.consume(Data(repeating: 8, count: 32)))
-        XCTAssertFalse(window.isOpen)
+        XCTAssertNil(window.token)
+        XCTAssertTrue(window.isOpen, "a wrong QR token does not close code pairing")
         window.open()
         window.close()
         XCTAssertNil(window.token)
+        XCTAssertFalse(window.isOpen)
+        XCTAssertNil(window.code.current())
         XCTAssertEqual(PairingWindow().open().count, 32)
     }
 }
