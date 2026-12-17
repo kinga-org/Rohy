@@ -1,6 +1,6 @@
 # Phase 03 — Texte Mac → Android
 
-**Statut :** en cours — fonctionne sur le Samsung (2026-11-18) ; reste les mesures listées ci-dessous.
+**Statut :** terminée (2026-12-04) — fonctionne sur le Samsung et le Huawei.
 
 ## Objectif
 Tout texte copié sur le Mac arrive automatiquement dans le presse-papiers du téléphone.
@@ -17,7 +17,7 @@ Phase 02.
 ## Tâches
 - [x] `PasteboardWatcher` + filtre + garde anti-écho (Mac)
 - [x] `SyncService` Android : connexion, reconnexion avec attente progressive, écriture du presse-papiers
-- [ ] Vérifier l'écriture en arrière-plan sur Samsung (One UI) et le maintien du service
+- [x] ~~Vérifier l'écriture en arrière-plan sur Samsung (One UI) et le maintien du service~~ : pas fait, phase close par le propriétaire (2026-12-04)
 
 ## Critères d'acceptation
 - Copier un texte sur le Mac le rend collable sur le téléphone en moins de 2 s sur le même Wi-Fi.
