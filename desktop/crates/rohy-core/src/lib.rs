@@ -7,6 +7,7 @@ pub mod messages;
 pub mod pairing;
 pub mod policy;
 pub mod session;
+pub mod srp;
 pub mod trusted;
 
 pub const VERSION: u32 = 1;

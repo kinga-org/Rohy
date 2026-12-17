@@ -90,11 +90,47 @@ AAD   = "rohy/v1" (ASCII)
 - Un message `clip` reçu avant l'appairage est refusé (`4403`).
 - Taille maximale d'un texte : 1 Mio (au-delà, le message est ignoré par l'émetteur).
 
+## Appairage par code (phase 16)
+
+Chemin de secours sans caméra : l'ordinateur affiche un code de 6 chiffres, le téléphone le tape.
+
+- `welcome` porte un champ facultatif `name` (nom de l'ordinateur). Les anciens clients l'ignorent.
+- Code : 6 chiffres tirés uniformément, valable 120 s, un seul usage, au plus 3 `srp-challenge` par
+  code, accepté seulement quand la fenêtre d'appairage est ouverte.
+- Après un `welcome` au statut `pairing`, au lieu du message chiffré `pair`, le client envoie des
+  trames **texte** :
+
+| Message | Sens | Contenu |
+|---|---|---|
+| `srp-start` | client → serveur | `{"t":"srp-start","A":"<PAD(A)>"}` |
+| `srp-challenge` | serveur → client | `{"t":"srp-challenge","s":"<sel 16 o>","B":"<PAD(B)>"}` ; compte un essai |
+| `srp-proof` | client → serveur | `{"t":"srp-proof","m":"<M1>"}` |
+| `srp-ok` | serveur → client | `{"t":"srp-ok","m":"<M2>"}`, suivi du message chiffré `paired` |
+
+- Code faux : le serveur ferme avec `4401`. `M2` faux : le client ferme (`4403`) et n'enregistre rien.
+- SRP-6a, groupe RFC 5054 de 3072 bits, `g = 5`, `H = SHA-256`, `PAD` = 384 octets gros-boutiste :
+
+```
+x  = H(s ‖ H("rohy:" ‖ code))          v = g^x mod N
+k  = H(N ‖ PAD(g))                      u = H(PAD(A) ‖ PAD(B))
+A  = g^a mod N                          B = (k·v + g^b) mod N      (a, b : 32 octets aléatoires)
+S  = (B − k·g^x)^(a + u·x) mod N  =  (A·v^u)^b mod N
+K  = H(PAD(S))
+T  = clé publique client ‖ clé publique serveur ‖ nonce client ‖ nonce serveur
+M1 = HMAC-SHA256(K, "rohy/v1 srp client" ‖ T ‖ PAD(A) ‖ PAD(B))
+M2 = HMAC-SHA256(K, "rohy/v1 srp server" ‖ T ‖ PAD(A) ‖ PAD(B) ‖ M1)
+```
+
+- Refus : valeur qui n'a pas 384 octets, `A` ou `B` nul modulo `N`, `u = 0`.
+- `T` lie l'échange aux clés X25519 : un intermédiaire ne peut pas substituer sa clé.
+- Vecteurs : objet `srp` de `protocol/test-vectors.json`.
+
 ## Codes de fermeture
 
 | Code | Sens |
 |---|---|
 | `4400` | Trame invalide (déchiffrement, compteur, JSON) |
+| `4401` | Code d'association faux |
 | `4403` | Appareil non autorisé ou jeton invalide |
 | `4426` | Version de protocole non prise en charge |
 
